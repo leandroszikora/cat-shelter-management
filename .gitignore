@@ -1,0 +1,57 @@
+# --- Entorno y secretos ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+gcp-credentials*.json
+service-account*.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.python-version
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- Node / Frontend ---
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Docker / datos locales ---
+.data/
+pgdata/
+docker-compose.override.yml
+
+# --- Infra ---
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# --- Agentes (config personal) ---
+.claude/settings.local.json
+CLAUDE.local.md
+
+# --- Editores y SO ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,125 @@
+# AGENTS.md
+
+Shared guide for **every coding agent** working in this repo (Claude Code, Antigravity, or others) and for the people on the team. Claude-specific notes go in `CLAUDE.md`; everything else goes here.
+
+> If a convention, an architecture decision, or a command changes, **update this file in the same commit**.
+
+## Project
+
+A web application to manage a cat shelter. We start with **volunteer shift scheduling** and will add features from there (cat records, adoptions, etc.).
+
+- Login is required. What each person can do depends on their **role**.
+- Initial roles: `volunteer` and `coordinator`.
+- Phases and deliverables: [docs/roadmap.md](docs/roadmap.md).
+
+### Permissions (v0)
+
+| Action | volunteer | coordinator |
+|---|:-:|:-:|
+| Log in / view own profile | ✅ | ✅ |
+| View the shift calendar | ✅ | ✅ |
+| Sign up for / drop out of a shift with open spots | ✅ | ✅ |
+| View "my shifts" | ✅ | ✅ |
+| Create, edit, and delete shifts | ❌ | ✅ |
+| Assign / remove volunteers from a shift | ❌ | ✅ |
+| Create and deactivate users, change their role | ❌ | ✅ |
+
+There is no public sign-up: coordinators create users. Authorization is **always** enforced in the backend; the frontend only hides what doesn't apply.
+
+## Team and workflow
+
+- Two engineers (Carla and Leandro), each with their own agent, committing to the **same repo**.
+- For now we push straight to `main`. To avoid stepping on each other:
+  - Small, frequent commits; every commit leaves the repo working (lint and tests green).
+  - Before pushing: `git pull --rebase origin main`. Never `push --force` to `main`.
+  - If a task touches many layers or will take more than a day, let the other person know.
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Backend / API | Python 3.12, FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2 |
+| Database | PostgreSQL 16 |
+| Frontend | React + TypeScript + Vite |
+| Local environment | Docker + Docker Compose |
+| Production | Google Cloud (exact target TBD) |
+| Tooling | `uv` (Python deps), `ruff` (lint/format), `pytest`; `npm`, ESLint, Prettier, Vitest |
+
+The stack will evolve: when something changes, record it here and, if it's a significant decision, in an ADR (`docs/adr/`, Nygard template, `.agents/skills/adr` skill).
+
+## Repo layout
+
+```
+.
+├── AGENTS.md            # this guide (shared by all agents)
+├── CLAUDE.md            # Claude Code-specific notes only
+├── README.md
+├── docker-compose.yml   # full local environment
+├── .env.example         # sample environment variables (never commit .env)
+├── .agents/
+│   └── skills/          # skills shared across agents (source of truth)
+├── .claude/
+│   └── skills -> ../.agents/skills   # symlink so Claude Code finds them
+├── docs/
+│   ├── roadmap.md       # phases, versions, and deliverables
+│   ├── architecture.md  # architecture overview (to be written in v0.1)
+│   └── adr/             # architecture decisions (Nygard, NNNN-imperative-verb-phrase.md)
+├── services/
+│   └── api/             # main backend (FastAPI)
+│       ├── app/
+│       │   ├── core/        # config, security, db, shared dependencies
+│       │   └── modules/     # one package per domain: auth, users, shifts, ...
+│       │       └── <domain>/  models.py, schemas.py, service.py, router.py
+│       ├── migrations/      # Alembic
+│       └── tests/
+├── frontend/            # React app
+│   └── src/
+│       ├── api/         # HTTP client and types
+│       ├── features/    # one folder per domain: auth, shifts, users, ...
+│       ├── components/  # reusable UI components (design system)
+│       └── routes/
+└── infra/               # GCP deployment (later)
+```
+
+> `services/`, `frontend/`, and `infra/` are created by the v0.1 tasks.
+
+### Architecture
+
+- We start with **one modular backend** (`services/api`) split by domain, not with many microservices. Each module in `app/modules/` exposes its `router` and does not import another module's internal models except through that module's `service`.
+- When a domain has a real reason to be split out (scale, independent deployment, another team), it moves to `services/<name>/` with its own Docker image. That decision is recorded in an ADR.
+- The API is REST/JSON, versioned under `/api/v1`. The frontend only talks to the API.
+- Auth: session via a JWT in an `httpOnly` cookie, passwords hashed with Argon2.
+- Dates and times: stored in UTC (`timestamptz`); the shelter's time zone is configurable and conversion happens at display time.
+
+## Commands
+
+> Filled in as phase v0.1 is implemented. Keep this section up to date.
+
+```bash
+cp .env.example .env            # first time only
+docker compose up --build       # starts db + api + frontend
+docker compose exec api uv run pytest
+docker compose exec api uv run ruff check . && uv run ruff format --check .
+docker compose exec api uv run alembic upgrade head
+docker compose exec api uv run alembic revision --autogenerate -m "<message>"
+```
+
+## Conventions
+
+- **Language:** code, identifiers, comments, tables, endpoints, commit messages, and all Markdown in the repo are in **English**. The UI's available languages are still to be decided: don't hardcode a language choice into the frontend architecture before that.
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) scoped by layer: `feat(api): ...`, `fix(frontend): ...`, `chore(infra): ...`, `docs: ...`.
+- **Python:** type hints everywhere, `ruff` as linter and formatter, `pytest` tests in `tests/` next to each module.
+- **TypeScript:** `strict: true`, function components, ESLint + Prettier.
+- **Database:** every schema change goes through an Alembic migration; never edit a migration that has already been pushed to `main`.
+- **Secrets:** never in the repo. New variables are documented in `.env.example`.
+
+## Rules for agents
+
+1. Read this file and make sure you understand the task's acceptance criteria before starting.
+2. Don't commit or push unless the person asked you to.
+3. Before calling something done: run lint and tests for the layer you touched and report the actual result.
+4. Schema change ⇒ new migration. API change ⇒ update the frontend types.
+5. Don't add new dependencies without mentioning and justifying them.
+6. Architecture decision ⇒ ADR using the `adr` skill. Before an architecture change, check `docs/adr/README.md`; don't contradict an accepted ADR without proposing to supersede it.
+7. Skills, reusable prompts, and shared workflows go in `.agents/skills/<name>/SKILL.md`, not in agent-specific folders.
+8. If you discover a new convention or something non-obvious about the project, propose adding it to this file.
