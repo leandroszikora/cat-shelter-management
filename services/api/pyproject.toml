@@ -26,9 +26,7 @@ pythonpath = ["."]
 addopts = ["--strict-markers", "--strict-config"]
 filterwarnings = ["error"]
 
-# Module boundaries (ADR 0003). Each new module in app/modules/ adds a contract
-# forbidding the other modules from importing its models, repository, and router:
-# only its service and schemas are public.
+# Module boundaries (ADR 0003). Both contracts cover new modules automatically.
 [tool.importlinter]
 root_package = "app"
 
@@ -37,3 +35,16 @@ name = "core is shared infrastructure and never imports domain modules"
 type = "forbidden"
 source_modules = ["app.core"]
 forbidden_modules = ["app.modules"]
+
+# Modules may not import each other, directly or indirectly, except for the
+# public interface ignored below: another module's service and schemas.
+[[tool.importlinter.contracts]]
+name = "modules use each other only through service and schemas"
+type = "independence"
+modules = ["app.modules.*"]
+ignore_imports = [
+    "app.modules.** -> app.modules.*.service",
+    "app.modules.** -> app.modules.*.schemas",
+]
+# Nothing matches these yet, which is not an error.
+unmatched_ignore_imports_alerting = "none"
