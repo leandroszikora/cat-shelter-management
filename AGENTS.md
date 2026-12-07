@@ -158,6 +158,7 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
 - **TypeScript:** `strict: true`, function components, ESLint + Prettier.
 - **Database:** every schema change goes through an Alembic migration; never edit a migration that has already been pushed to `main`.
 - **Secrets:** never in the repo. New variables are documented in `.env.example`.
+- **No personal names:** team members are referred to by role, never by name, in everything committed or posted to GitHub (rule 10 below).
 - **Design:** the visual design lives in a private Figma file. Never commit Figma links. Implement designs with the `figma-to-code` skill and follow [docs/design.md](docs/design.md): components use design tokens only, no hardcoded colors or sizes. The Figma Make prototype's code is synced into `design/figma-make/` with the same skill; it is a reference that `frontend/` never imports.
 
 ## Rules for agents
@@ -171,3 +172,4 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
 7. Skills, reusable prompts, and shared workflows go in `.agents/skills/<name>/SKILL.md`, not in agent-specific folders.
 8. When working in parallel sessions, check your current branch (`git branch --show-current`) before editing: never edit directly on `main`, stay strictly inside your assigned worktree, and don't create, remove, or merge worktrees unless asked.
 9. If you discover a new convention or something non-obvious about the project, propose adding it to this file.
+10. **Hard rule: no personal names.** Never write team members' names (or other personal data such as emails or phone numbers) in anything that ends up in the repo or on GitHub: code, comments, Markdown, ADRs, commit messages, branch names, and PR or review text. Refer to roles instead: "the author", "the reviewer", "the other engineer", "the frontend owner". The only exceptions are git author metadata and GitHub handles used in tool fields (for example `--reviewer`), never in prose.
