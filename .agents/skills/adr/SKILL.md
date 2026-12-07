@@ -81,13 +81,18 @@ Check, and report each problem with the line it refers to:
 - It is consistent with `AGENTS.md`, and the PR updates `AGENTS.md`/docs if it changes a convention.
 - File name, number, status `Proposed`, index row, English.
 
-Give the person your draft review and a recommendation (approve / request changes). Post it only when they say so, with `gh pr review <PR> --comment|--request-changes --body-file <file>`. Approving (`gh pr review <PR> --approve`) is the person's decision: do it only when they explicitly tell you to.
+Give the person your draft review and a recommendation (approve / request changes / reject). Post it only when they say so, with `gh pr review <PR> --comment|--request-changes --body-file <file>`. Approving (`gh pr review <PR> --approve`) and rejecting are the person's decision: do them only when they explicitly tell you to.
+
+To reject the decision itself (not just ask for changes), post `--request-changes` with a body that starts with `Reject: <reason>`. The author then records it as `Rejected` (section 5).
 
 Changes requested → the author pushes new commits to the same branch (no force-push, so the reviewer can see what changed).
 
 ## 5. Accept or reject (author, after approval)
 
-Only after the reviewer approved the PR on GitHub (`gh pr view <PR> --json reviewDecision`), or rejected the decision in it:
+Only after one of these, checked with `gh pr view <PR> --json reviewDecision,reviews`:
+
+- **Accepted:** the reviewer approved the PR.
+- **Rejected:** the reviewer requested changes with a review starting with `Reject: <reason>`, or the author drops the decision. Quote the reason in the ADR's Context or Consequences.
 
 1. If `main` moved and the PR conflicts, rebase first: `git fetch origin && git rebase origin/main && git push --force-with-lease`.
 2. The last commit changes only:
