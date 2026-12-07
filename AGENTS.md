@@ -37,7 +37,7 @@ There is no public sign-up: coordinators create users. Authorization is **always
   - Never `push --force` to `main`; `--force-with-lease` on your own branch is fine.
   - If a task touches many layers or will take more than a day, let the other person know.
 - **ADRs** go through their own pull request, which the other person (and their agent) must approve before it is merged; the `Accepted` status is its last commit. Workflow: [docs/adr/README.md](docs/adr/README.md#workflow).
-- **Enforcement (for now, local only):** GitHub branch protection needs a paid plan for private repos, so a versioned `pre-push` hook rejects pushes to `main`, and `.claude/settings.json` denies those pushes to Claude Code. Enable the hook once per clone: `git config core.hooksPath .githooks`. Don't bypass it (`--no-verify`).
+- **Enforcement (for now, local only):** GitHub branch protection needs a paid plan for private repos, so a versioned `pre-push` hook rejects pushes to `main`, and `.claude/settings.json` denies those pushes to Claude Code. Enable the hook once per clone: `git config core.hooksPath .githooks` (a person runs it: agents are denied changing `core.hooksPath`). Don't bypass it (`--no-verify`). The deny rules only cover the obvious forms; the hook is the real barrier.
 
 ### Parallel sessions (`git worktrees`)
 
