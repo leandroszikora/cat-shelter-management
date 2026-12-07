@@ -7,10 +7,24 @@ The project's architecture decisions, using [Michael Nygard's template](https://
 - One file per decision: `NNNN-imperative-verb-phrase.md`, lowercase with dashes (e.g. `0001-use-modular-backend.md`).
 - Statuses: `Proposed` → `Accepted` / `Rejected`; later `Deprecated` or `Superseded by NNNN`.
 - An accepted ADR is never rewritten. If the decision changes, write a new one and mark the old one `Superseded by [NNNN](...)`.
-- Writing them with an agent: [`.agents/skills/adr`](../../.agents/skills/adr/SKILL.md) skill.
+- Writing and reviewing them with an agent: [`.agents/skills/adr`](../../.agents/skills/adr/SKILL.md) skill.
+
+## Workflow
+
+Every ADR goes through its own pull request. This is the one exception to pushing straight to `main` ([ADR 0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md)).
+
+1. **Decide.** Carla or Leandro makes a decision, usually while working with their agent.
+2. **Triage.** The agent says whether the decision deserves an ADR, and why (criteria in the skill). The person confirms. If it doesn't, it goes in `AGENTS.md` or nowhere.
+3. **Write.** In its own worktree and branch (`docs/adr-NNNN-<slug>`), the agent writes the ADR with the `adr` skill, status `Proposed`, and adds it to the index. Commit: `docs(adr): propose NNNN <short title>`.
+4. **Open the PR.** Title `ADR NNNN: <title>`, with the other person as reviewer.
+5. **Review.** The reviewer reviews the PR with their own agent. Changes are pushed as new commits on the same branch. The discussion stays in the PR, so the reasoning is kept.
+6. **Accept or reject.** Once the reviewer approves the PR, the author adds **one last commit** that only sets the status to `Accepted`, the date to the acceptance date, and updates the index row: `docs(adr): accept NNNN`. If the decision is dropped, that last commit sets `Rejected` instead (`docs(adr): reject NNNN`) and the PR is still merged, so the record of what we chose not to do is kept.
+7. **Merge.** The author merges with **rebase and merge**, which keeps the individual commits so the acceptance commit stays visible in `main`. Then the branch and the worktree are removed.
+
+Code that depends on a decision is not merged into `main` while its ADR is still `Proposed`.
 
 ## Index
 
 | No. | Decision | Status |
 |---|---|---|
-| — | (none yet) | — |
+| [0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md) | Record architecture decisions in reviewed pull requests | Proposed |
