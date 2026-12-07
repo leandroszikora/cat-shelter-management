@@ -26,7 +26,7 @@ We will record every ADR through its own pull request. The rules below are the d
 - When a decision comes up, the agent first says whether it deserves an ADR, and the person confirms.
 - The agent writes the ADR with the `adr` skill, on its own branch and worktree, with status `Proposed`, and opens a PR titled `ADR NNNN: <title>`.
 - The other person reviews the PR with their own agent. Changes are new commits on the same branch.
-- Once the reviewer approves, the last commit of the PR changes only the status to `Accepted` (or `Rejected`), and the PR is merged with rebase and merge, so that commit stays in `main`.
+- Once the reviewer approves, the last commit of the PR changes only the status to `Accepted`. If the reviewer rejects the decision instead, the last commit sets `Rejected` and records the reason. Either way, the PR is merged with rebase and merge, so that commit stays in `main`.
 - An agent never marks an ADR `Accepted` before the reviewer has approved the PR.
 
 Whatever rule applies to other changes, an ADR pull request is only merged after the other person approves it.
