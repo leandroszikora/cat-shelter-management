@@ -130,8 +130,10 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 
 ### Architecture
 
-- We start with **one modular backend** (`services/api`) split by domain, not with many microservices. Each module in `app/modules/` exposes its `router` and does not import another module's internal models except through that module's `service`.
-- When a domain has a real reason to be split out (scale, independent deployment, another team), it moves to `services/<name>/` with its own Docker image. That decision is recorded in an ADR.
+- We start with **one modular backend** (`services/api`) split by domain, not with many microservices ([ADR 0003](docs/adr/0003-use-modular-backend.md)). Each module in `app/modules/` exposes its `router` to `app/main.py`; other modules may import only its `service` and `schemas`, never its `models`. `import-linter` checks this in CI.
+- `app/core/` is shared infrastructure only (config, db, security, shared dependencies such as `get_current_user` and `require_role`): no domain logic, no imports from modules.
+- One database and one Alembic history; each table belongs to one module, and foreign keys across modules are allowed.
+- When a domain has a real reason to be split out (scale, independent deployment, a different runtime, another team), it moves to `services/<name>/` with its own Docker image. That decision is recorded in an ADR.
 - The API is REST/JSON, versioned under `/api/v1`. The frontend only talks to the API.
 - Auth: session via a JWT in an `httpOnly` cookie, passwords hashed with Argon2.
 - Dates and times: stored in UTC (`timestamptz`); the shelter's time zone is configurable and conversion happens at display time.
