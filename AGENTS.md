@@ -63,6 +63,7 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 ├── docs/
 │   ├── roadmap.md       # phases, versions, and deliverables
 │   ├── architecture.md  # architecture overview (to be written in v0.1)
+│   ├── design.md        # design system: Figma → tokens and components
 │   └── adr/             # architecture decisions (Nygard, NNNN-imperative-verb-phrase.md)
 ├── services/
 │   └── api/             # main backend (FastAPI)
@@ -112,6 +113,7 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
 - **TypeScript:** `strict: true`, function components, ESLint + Prettier.
 - **Database:** every schema change goes through an Alembic migration; never edit a migration that has already been pushed to `main`.
 - **Secrets:** never in the repo. New variables are documented in `.env.example`.
+- **Design:** the visual design lives in a private Figma file. Never commit Figma links. Implement designs with the `figma-to-code` skill and follow [docs/design.md](docs/design.md): components use design tokens only, no hardcoded colors or sizes.
 
 ## Rules for agents
 

@@ -1,0 +1,54 @@
+# Design system
+
+How the app's own visual design gets from Figma into code.
+
+## Source of truth
+
+- **Design:** a private Figma file owned by the team. Figma links are **never** committed to the repo (code, docs, or commit messages); ask the team for the link to a frame when you need it.
+- **Code:** design tokens and base components in `frontend/`. Once something is in code, the code is what ships; if it drifts from Figma, fix whichever one is wrong and tell the team.
+
+## Principles
+
+- **Mobile-first.** Volunteers mostly use the app on their phones; every screen must work at 360px width before it's laid out for desktop.
+- **Accessible.** WCAG 2.1 AA contrast, visible focus states, every form field has a label, nothing relies on color alone (e.g. a full shift shows a text/icon, not just a red tint).
+- **Calm and clear.** Shift status (open, full, signed up) must be readable at a glance.
+- **Language-neutral.** UI languages are not decided yet: don't bake text into images and leave room for longer strings.
+
+## Tokens
+
+Tokens are CSS custom properties defined in `frontend/src/styles/tokens.css`, generated from the Figma variables. Components use tokens only: no hex colors, raw pixel sizes, or font names inside components.
+
+Naming mirrors the Figma variable path, lowercase with dashes (`color/primary/500` → `--color-primary-500`):
+
+| Group | Prefix | Examples |
+|---|---|---|
+| Color | `--color-` | `--color-primary-500`, `--color-surface`, `--color-text-muted`, `--color-danger` |
+| Typography | `--font-`, `--text-`, `--leading-` | `--font-body`, `--text-sm`, `--leading-tight` |
+| Spacing | `--space-` | `--space-1` … `--space-8` |
+| Radius | `--radius-` | `--radius-sm`, `--radius-full` |
+| Shadow | `--shadow-` | `--shadow-card` |
+| Breakpoints | (in code, see below) | `sm`, `md`, `lg` |
+
+Semantic tokens (`--color-surface`, `--color-danger`) reference palette tokens (`--color-neutral-50`, `--color-red-600`); components should prefer semantic tokens. Dark mode, if added, only redefines semantic tokens.
+
+> The concrete values and the styling approach (Tailwind theme fed by these tokens vs. CSS Modules) are pending: they will be recorded in an ADR as part of the design-system task.
+
+## Components
+
+Base components live in `frontend/src/components/`, one folder each. Their names and variants match the Figma components (`Button / primary / sm` → `<Button variant="primary" size="sm">`).
+
+| Figma component | Code component | Status |
+|---|---|---|
+| — | — | (none yet) |
+
+Keep this table up to date when a component is added or renamed.
+
+## Assets
+
+Icons and the logo are exported from Figma as SVG into `frontend/src/assets/` (icons in `assets/icons/`, kebab-case file names). Photos and illustrations are optimized before committing.
+
+## Workflow
+
+1. The design is done in Figma using variables, components, and auto layout.
+2. A screen or component is implemented from its Figma link with the [`figma-to-code`](../.agents/skills/figma-to-code/SKILL.md) skill.
+3. New tokens or components go through `tokens.css` and this document first, then into screens.
