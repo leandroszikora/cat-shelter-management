@@ -34,7 +34,8 @@ Whatever rule applies to other changes, an ADR pull request is only merged after
 ## Consequences
 
 - Every decision gets a second person and a second agent looking at it before it binds the team. The discussion stays in the PR, linked to the document.
-- `git log` shows when each decision was accepted and by whose commit. A `Proposed` ADR in `main` can't happen.
+- `git log` shows when each decision was accepted and by whose commit.
+- Approval before merging is an agreement between people and agents: we don't merge an ADR PR without it, but GitHub doesn't enforce it, because `main` has no branch protection on the current plan. The risk is a `Proposed` ADR, or one nobody approved, reaching `main` by mistake. If the repo gets branch protection, a `CODEOWNERS` entry for `docs/adr/` with required code-owner review would enforce approval for ADR PRs only.
 - Decisions get slower: a decision waits until the other person reviews it. Code that depends on it can't be merged into `main` until then, so a pending ADR can block work. If reviews get slow, we need to agree on an expected response time.
 - Two ADR PRs open at the same time could take the same number or conflict on the index. The skill counts open PRs when picking a number, and the second PR to merge rebases.
 - The process requires `gh` (GitHub CLI) with access to the repo for every agent that writes or reviews ADRs.
