@@ -42,3 +42,4 @@ We will merge every change into `main` through a pull request, and nobody pushes
 - Without required reviews, a code PR outside the guardrail paths is only as good as its author's checks. If that proves too weak, requiring approval for every PR is a new ADR.
 - The guardrail list has to be kept up to date by hand: a new file that changes how agents or the team work belongs on it.
 - CI (planned for v0.1) will run on these PRs; until then, "green" means lint and tests run locally.
+- Follow-up for the CI task: a workflow on `push` to `main` that flags commits not coming from a merged PR. It doesn't prevent the bypasses above (no hook, web editor, another tool), but it makes them visible.
