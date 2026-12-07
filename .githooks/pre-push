@@ -1,0 +1,15 @@
+#!/bin/sh
+# Block pushes that update or delete main: changes reach main only through
+# pull requests (docs/adr/0002-merge-changes-into-main-through-pull-requests.md).
+# Enable once per clone: git config core.hooksPath .githooks
+
+protected="refs/heads/main"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "$protected" ]; then
+    echo "pre-push: pushing to main is blocked. Push your branch and open a pull request (see AGENTS.md)." >&2
+    exit 1
+  fi
+done
+
+exit 0

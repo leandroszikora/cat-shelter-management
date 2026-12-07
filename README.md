@@ -18,6 +18,7 @@ A web application to manage a cat shelter. The first feature is the volunteer **
 Requirements: Docker and Docker Compose.
 
 ```bash
+git config core.hooksPath .githooks   # blocks pushes to main (changes go through PRs)
 cp .env.example .env
 docker compose up --build
 ```
