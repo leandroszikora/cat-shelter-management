@@ -1,0 +1,5 @@
+project_id         = "cat-shelter-prod"
+region             = "europe-west1"
+shelter_timezone   = "Europe/Madrid"
+db_tier            = "db-g1-small"
+extra_cors_origins = []

@@ -1,0 +1,4 @@
+project_id         = "cat-shelter-mgmt-admin"
+region             = "europe-west1"
+github_repository  = "leandroszikora/cat-shelter-management"
+target_project_ids = ["cat-shelter-staging", "cat-shelter-prod"]

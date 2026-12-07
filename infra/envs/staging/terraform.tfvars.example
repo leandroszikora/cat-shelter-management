@@ -1,0 +1,3 @@
+project_id       = "cat-shelter-staging"
+region           = "europe-west1"
+shelter_timezone = "Europe/Madrid"

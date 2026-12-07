@@ -1,0 +1,3 @@
+# Reusable child modules do not lock exact provider versions; root modules in
+# infra/bootstrap and infra/envs/* commit their .terraform.lock.hcl files.
+.terraform.lock.hcl
