@@ -9,6 +9,8 @@ ADRs live in `docs/adr/`. Template: `docs/adr/template.md` (Nygard: Title, Statu
 
 Pushing a branch, opening a PR, posting a review, approving, and merging are visible to the other person: do each one only when the person you work with asks for it or confirms it.
 
+Worktrees (`AGENTS.md` rule 8): asking for an ADR counts as asking to create its worktree (section 2.2). Remove it only as part of a merge the person asked for (section 6).
+
 ## 1. Triage: does it need an ADR?
 
 When a decision comes up, give a verdict with a one-line reason before writing anything, and wait for the person to confirm.
