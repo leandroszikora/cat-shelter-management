@@ -8,7 +8,7 @@ Proposed
 
 ## Context
 
-- Two engineers (Carla and Leandro) build the project, each with their own coding agent, often in parallel sessions. There is no dedicated ops person.
+- Two engineers build the project, each with their own coding agent, often in parallel sessions. There is no dedicated ops person.
 - v0 covers three domains: authentication, users and roles, and shifts. Phase 1 adds recurring shifts, shift swaps, email notifications and reminders (which need background or scheduled work), and invitations. Phase 2+ ideas add cats, adoptions and foster homes, inventory, and reports. The domains are small but many, and they reference each other (a shift assignment points to a user; a notification is triggered by a shift change).
 - Everything runs locally with Docker Compose. Production will be on Google Cloud; the exact target is not decided yet (as of 2026-12-07 the working proposal is Cloud Run + Cloud SQL for PostgreSQL).
 - The stack is already chosen (`AGENTS.md`): Python 3.12, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, with a React frontend that only talks to a REST API under `/api/v1`.
