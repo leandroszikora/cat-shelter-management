@@ -1,3 +1,4 @@
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -37,6 +38,48 @@ def test_empty_secret_key_falls_back_to_a_random_one(
 def test_wildcard_cors_origin_is_rejected() -> None:
     with pytest.raises(ValidationError):
         Settings(cors_origins="*")
+
+
+def test_production_is_the_default_and_requires_real_values(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("ENVIRONMENT")
+
+    with pytest.raises(ValidationError, match="DATABASE_URL, SECRET_KEY must be set"):
+        Settings()
+
+
+def test_production_rejects_an_empty_secret_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@host:5432/db")
+    monkeypatch.setenv("SECRET_KEY", "")
+
+    with pytest.raises(ValidationError, match="SECRET_KEY must be set"):
+        Settings()
+
+
+def test_production_rejects_the_development_key_without_leaking_values(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:hunter2@host:5432/db")
+    monkeypatch.setenv("SECRET_KEY", "dev-only-not-a-secret")
+
+    with pytest.raises(ValidationError, match="development key") as error:
+        Settings()
+
+    assert "hunter2" not in str(error.value)
+
+
+def test_env_file_is_read_and_unknown_variables_are_ignored(tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text("TIMEZONE=Europe/Madrid\nDB_PORT=5433\n")
+
+    settings = Settings(_env_file=env_file)
+
+    assert settings.timezone == ZoneInfo("Europe/Madrid")
 
 
 @pytest.mark.anyio
