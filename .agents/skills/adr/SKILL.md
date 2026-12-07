@@ -96,13 +96,18 @@ If the PR conflicts with `main` (`gh pr view <PR> --json mergeable` is `CONFLICT
 A conflict resolution is new content, so the reviewer must see it:
 
 - **Before approval:** resolve the conflict as soon as it appears, so the reviewer approves the final text. In the PR, say which files conflicted and how you resolved them.
-- **After approval:** resolve it the same way, say so in the PR, and ask the reviewer to look again (`gh pr edit <PR> --add-reviewer <user>`). GitHub keeps the old approval after a force-push, but it doesn't count: wait for a new approval submitted after the rebase before section 5.
+- **After approval:** resolve it the same way, say so in the PR, and ask the reviewer to look again (`gh pr edit <PR> --add-reviewer <user>`). GitHub keeps the old approval after a force-push, but it doesn't count: wait for a new approval on the rebased commit before section 5.
 
 ## 5. Accept or reject (author, after the review)
 
-Only after one of these, checked with `gh pr view <PR> --json reviewDecision,reviews`:
+Only after one of these:
 
-- **Accepted:** the reviewer approved the PR's current content. An approval from before a conflict rebase doesn't count (see "Conflicts with `main`").
+- **Accepted:** `reviewDecision` is `APPROVED` and the latest approval was made on the PR's current head commit. An approval of an earlier commit (for example, from before a conflict rebase) doesn't count. Check it by commit, not by time, and before step 2, because the acceptance commit moves the head:
+  ```bash
+  gh pr view <PR> --json reviewDecision,headRefOid --jq '.reviewDecision + " " + .headRefOid'
+  gh api repos/{owner}/{repo}/pulls/<PR>/reviews --jq '[.[] | select(.state == "APPROVED")] | last | .commit_id'
+  ```
+  The two commit ids must match.
 - **Rejected:** the reviewer requested changes with a review starting with `Reject: <reason>`, or the author drops the decision.
 
 1. Check that the PR doesn't conflict with `main`. If it does, stop: follow "Conflicts with `main`" in section 4, which needs a new approval before you continue.
@@ -115,6 +120,8 @@ Only after one of these, checked with `gh pr view <PR> --json reviewDecision,rev
 3. Commit `docs(adr): accept NNNN` (or `docs(adr): reject NNNN`) and push.
 
 ## 6. Merge (author)
+
+If the PR conflicts with `main` after step 5.3 (another ADR merged in between: the index row is the usual spot), go back to "Conflicts with `main`" in section 4. Keep the acceptance commit last when you rebase, and merge only after a new approval on the rebased commit.
 
 Rebase and merge, so the acceptance commit stays as the last commit in `main`. From the main checkout:
 
