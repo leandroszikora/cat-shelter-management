@@ -73,6 +73,8 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 │       │       └── <domain>/  models.py, schemas.py, service.py, router.py
 │       ├── migrations/      # Alembic
 │       └── tests/
+├── design/
+│   └── figma-make/      # snapshot of the Figma Make prototype's code (reference only, never edited by hand)
 ├── frontend/            # React app
 │   └── src/
 │       ├── api/         # HTTP client and types
@@ -113,7 +115,7 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
 - **TypeScript:** `strict: true`, function components, ESLint + Prettier.
 - **Database:** every schema change goes through an Alembic migration; never edit a migration that has already been pushed to `main`.
 - **Secrets:** never in the repo. New variables are documented in `.env.example`.
-- **Design:** the visual design lives in a private Figma file. Never commit Figma links. Implement designs with the `figma-to-code` skill and follow [docs/design.md](docs/design.md): components use design tokens only, no hardcoded colors or sizes.
+- **Design:** the visual design lives in a private Figma file. Never commit Figma links. Implement designs with the `figma-to-code` skill and follow [docs/design.md](docs/design.md): components use design tokens only, no hardcoded colors or sizes. The Figma Make prototype's code is synced into `design/figma-make/` with the same skill; it is a reference that `frontend/` never imports.
 
 ## Rules for agents
 

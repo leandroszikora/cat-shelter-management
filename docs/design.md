@@ -4,7 +4,9 @@ How the app's own visual design gets from Figma into code.
 
 ## Source of truth
 
-- **Design:** a private Figma file owned by the team. Figma links are **never** committed to the repo (code, docs, or commit messages); ask the team for the link to a frame when you need it.
+- **Design:** private Figma files owned by the team. Figma links are **never** committed to the repo (code, docs, or commit messages); ask the team for the link when you need it. Two kinds of file are in use:
+  - a **Figma Design** file (frames, components, variables), and
+  - a **Figma Make** prototype: an interactive React app generated in Figma, used to iterate on screens and flows. Its code is kept in the repo as a snapshot (see [Figma Make prototype](#figma-make-prototype)).
 - **Code:** design tokens and base components in `frontend/`. Once something is in code, the code is what ships; if it drifts from Figma, fix whichever one is wrong and tell the team.
 
 ## Principles
@@ -16,7 +18,7 @@ How the app's own visual design gets from Figma into code.
 
 ## Tokens
 
-Tokens are CSS custom properties defined in `frontend/src/styles/tokens.css`, generated from the Figma variables. Components use tokens only: no hex colors, raw pixel sizes, or font names inside components.
+Tokens are CSS custom properties defined in `frontend/src/styles/tokens.css`, generated from the Figma variables or, for screens designed in Figma Make, extracted from the prototype's styles (`design/figma-make/src/index.css` and the values its components use). Components use tokens only: no hex colors, raw pixel sizes, or font names inside components.
 
 Naming mirrors the Figma variable path, lowercase with dashes (`color/primary/500` → `--color-primary-500`):
 
@@ -47,8 +49,18 @@ Keep this table up to date when a component is added or renamed.
 
 Icons and the logo are exported from Figma as SVG into `frontend/src/assets/` (icons in `assets/icons/`, kebab-case file names). Photos and illustrations are optimized before committing.
 
+## Figma Make prototype
+
+The Figma Make prototype's code is versioned in `design/figma-make/` so every design iteration is saved and can be diffed.
+
+- **It is a reference, not the app.** Nothing in `frontend/` imports from `design/figma-make/`, it is not built, linted, or tested in CI, and its dependencies are not ours (they don't count as new project dependencies). Its mock data and texts are placeholders.
+- **It is a snapshot, never edited by hand.** Each sync replaces the whole folder with the latest export from Figma Make, so local edits would be lost. Change the design in Figma Make and sync again.
+- **Syncing** is done with the [`figma-to-code`](../.agents/skills/figma-to-code/SKILL.md) skill (Figma Make section): export the code from Figma Make, replace the folder, check it has no Figma links or secrets, and commit it on its own as `chore(design): sync Figma Make prototype`, with a short summary of what changed in the body.
+- **Porting** to `frontend/` happens as a separate step: tokens and base components first, then screens, adapted to our stack and the principles above.
+
 ## Workflow
 
-1. The design is done in Figma using variables, components, and auto layout.
-2. A screen or component is implemented from its Figma link with the [`figma-to-code`](../.agents/skills/figma-to-code/SKILL.md) skill.
-3. New tokens or components go through `tokens.css` and this document first, then into screens.
+1. The design is done in Figma: in a Figma Design file using variables, components, and auto layout, or iterated in Figma Make.
+2. Figma Make iterations are synced into `design/figma-make/` with the [`figma-to-code`](../.agents/skills/figma-to-code/SKILL.md) skill.
+3. A screen or component is implemented in `frontend/` from its Figma link or from the synced prototype, with the same skill.
+4. New tokens or components go through `tokens.css` and this document first, then into screens.

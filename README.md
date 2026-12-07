@@ -32,7 +32,8 @@ docker compose up --build
 ```
 services/api/   backend (FastAPI)
 frontend/       web app (React)
-docs/           roadmap, architecture, and ADRs
+docs/           roadmap, architecture, design system, and ADRs
+design/         Figma Make prototype snapshot (design reference)
 infra/          GCP deployment
 .agents/        skills shared by the coding agents
 ```
