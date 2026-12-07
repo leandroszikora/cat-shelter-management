@@ -11,7 +11,7 @@ The project's architecture decisions, using [Michael Nygard's template](https://
 
 ## Workflow
 
-Every ADR goes through its own pull request, and that pull request is only merged after the other person approves it ([ADR 0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md)).
+Every ADR goes through its own pull request, and that pull request is only merged after the other person approves it. This section is the procedure; the binding rules are in [ADR 0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md), and a change here must not contradict them.
 
 1. **Decide.** One of the engineers makes a decision, usually while working with their agent.
 2. **Triage.** The agent says whether the decision deserves an ADR, and why (criteria in the skill). The person confirms. If it doesn't, it goes in `AGENTS.md` or nowhere.

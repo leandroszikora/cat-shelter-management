@@ -21,7 +21,7 @@ Options considered:
 
 ## Decision
 
-We will record every ADR through its own pull request, following the workflow in `docs/adr/README.md`:
+We will record every ADR through its own pull request. The rules below are the decision; `docs/adr/README.md` and the `adr` skill describe the procedure that carries them out, and can change as long as they keep these rules. Changing a rule takes a new ADR that supersedes this one.
 
 - When a decision comes up, the agent first says whether it deserves an ADR, and the person confirms.
 - The agent writes the ADR with the `adr` skill, on its own branch and worktree, with status `Proposed`, and opens a PR titled `ADR NNNN: <title>`.
