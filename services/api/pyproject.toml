@@ -12,6 +12,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
+    "import-linter>=2.17",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
@@ -24,3 +25,15 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = ["--strict-markers", "--strict-config"]
 filterwarnings = ["error"]
+
+# Module boundaries (ADR 0003). Each new module in app/modules/ adds a contract
+# forbidding the other modules from importing its models, repository, and router:
+# only its service and schemas are public.
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "core is shared infrastructure and never imports domain modules"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = ["app.modules"]
