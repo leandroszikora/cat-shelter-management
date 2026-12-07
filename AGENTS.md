@@ -29,17 +29,20 @@ There is no public sign-up: coordinators create users. Authorization is **always
 ## Team and workflow
 
 - Two engineers (Carla and Leandro), each with their own agent, committing to the **same repo**.
-- For now we push straight to `main`. To avoid stepping on each other:
-  - Small, frequent commits; every commit leaves the repo working (lint and tests green).
-  - Before pushing: `git pull --rebase origin main`. Never `push --force` to `main`.
+- **Every change reaches `main` through a pull request** ([ADR 0002](docs/adr/0002-merge-changes-into-main-through-pull-requests.md)). Nobody pushes to `main`, not even small fixes.
+  - Small PRs, small and frequent commits; every commit leaves the repo working (lint and tests green).
+  - Code PRs: the author merges once lint and tests are green; a review from the other person is welcome but not required. ADR PRs always need approval (next point).
+  - Merge with **rebase and merge** (linear history, individual commits kept).
+  - Never `push --force` to `main`; `--force-with-lease` on your own branch is fine.
   - If a task touches many layers or will take more than a day, let the other person know.
 - **ADRs** go through their own pull request, which the other person (and their agent) must approve before it is merged; the `Accepted` status is its last commit. Workflow: [docs/adr/README.md](docs/adr/README.md#workflow).
+- **Enforcement (for now, local only):** GitHub branch protection needs a paid plan for private repos, so a versioned `pre-push` hook rejects pushes to `main`, and `.claude/settings.json` denies those pushes to Claude Code. Enable the hook once per clone: `git config core.hooksPath .githooks`. Don't bypass it (`--no-verify`).
 
 ### Parallel sessions (`git worktrees`)
 
 When running multiple agent sessions (e.g. Claude Code and Antigravity) in parallel on the same machine, isolate each session in its own **sibling worktree**:
 
-- **Main checkout (`cat-shelter-management/`):** stays clean on `main`. Use it only to pull, fast-forward merge finished branches, and push.
+- **Main checkout (`cat-shelter-management/`):** stays clean on `main`. Use it only to create and remove worktrees, merge PRs, and pull.
 - **One worktree + one short-lived branch per task:** create sibling folders under `../cat-shelter-wt/<task>` on branches named `<type>/<task>`, where `<type>` is a Conventional Commits type (e.g. `feat/api-health`, `chore/docker-setup`).
 - **This convention applies to every agent.** Don't use an agent's built-in worktree feature (e.g. Claude Code's) unless it creates worktrees with these paths and branch names.
 
@@ -53,19 +56,17 @@ cp .claude/settings.local.json ../cat-shelter-wt/<task>/.claude/
 
 # 2. Inside the worktree: work, run lint + tests, and commit
 
-# 3. Inside the worktree: rebase onto latest main (re-run lint + tests if it pulled in changes)
+# 3. Inside the worktree: rebase onto latest main (re-run lint + tests if it pulled in changes),
+#    push the branch, and open a PR
 git fetch origin
 git rebase origin/main
+git push -u origin <type>/<task>        # after a rebase of a pushed branch: --force-with-lease
+gh pr create --fill
 
-# 4. From the main checkout (on main): update main, fast-forward merge, and push
-git pull --ff-only origin main
-git merge --ff-only <type>/<task>
-git push origin main
-# If the push is rejected (someone pushed in between): go back to step 3.
-
-# 5. From the main checkout: clean up
+# 4. From the main checkout, once the PR can be merged: remove the worktree, merge, and update main
 git worktree remove ../cat-shelter-wt/<task>
-git branch -d <type>/<task>
+gh pr merge <PR> --rebase --delete-branch
+git pull --ff-only origin main
 ```
 
 To avoid non-git conflicts across parallel sessions:
@@ -139,6 +140,7 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 > Filled in as phase v0.1 is implemented. Keep this section up to date.
 
 ```bash
+git config core.hooksPath .githooks   # first time only: blocks pushes to main
 cp .env.example .env            # first time only
 docker compose up --build       # starts db + api + frontend
 docker compose exec api uv run pytest
@@ -160,7 +162,7 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
 ## Rules for agents
 
 1. Read this file and make sure you understand the task's acceptance criteria before starting.
-2. Don't commit or push unless the person asked you to.
+2. Don't commit, push, open or merge a PR unless the person asked you to. Never push to `main` or bypass the `pre-push` hook.
 3. Before calling something done: run lint and tests for the layer you touched and report the actual result.
 4. Schema change ⇒ new migration. API change ⇒ update the frontend types.
 5. Don't add new dependencies without mentioning and justifying them.
