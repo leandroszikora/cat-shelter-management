@@ -23,21 +23,30 @@ Options considered:
 Within option 3, these details were weighed:
 
 - **Enforcing boundaries:** by convention and code review only, or with an automated import check in CI. Review alone misses a shortcut import easily, especially in large agent-written diffs.
-- **Foreign keys across modules:** forbidding them keeps a future extraction cheap but gives up integrity checks the database does for free today; allowing them is the reverse.
+- **Public interface of a module:** only its service (forcing other modules to receive dicts or duplicated types), its service plus its Pydantic schemas, or an explicit facade file per module. The schemas are already the API's DTOs, so sharing them between modules duplicates nothing.
+- **Enforcing boundaries:** by convention and code review only, with ruff's banned-imports list, or with `import-linter` contracts in CI. Review alone misses a shortcut import easily, especially in large agent-written diffs, and a banned-imports list can't express "module A may not import module B's models" without listing every pair.
+- **Foreign keys across modules:** forbidding them keeps a future extraction cheap but gives up integrity checks the database does for free today; allowing them is the reverse. With foreign keys, what happens on delete also crosses modules: a cascade from one module could silently erase another module's data. The shift history must also survive a user's removal (who was on which shift).
 - **Authentication dependencies** (`get_current_user`, `require_role`) are needed by every module. Exposing them from the `auth` module makes every module depend on `auth`; putting them in `app/core/` keeps modules independent of each other.
-- **Domain events** between modules would decouple them further, but v0 has no consumer that needs them; the first real case is Phase 1 notifications.
+- **Domain events** between modules (an in-process bus, or an outbox processed by a worker) would decouple them further, but v0 has no consumer that needs them; the first real case is Phase 1 notifications.
+- **Data access inside a module:** services using the SQLAlchemy session directly (less code, but business rules and queries mixed, and every rule needs a real database to test), a repository only where queries get complex (inconsistent across modules), or a repository in every module.
 
 ## Decision
 
 We will build the backend as **one deployable service, `services/api`, split into domain modules** under `app/modules/<domain>/`.
 
-- **Module layout:** each module has `models.py`, `schemas.py`, `service.py`, and `router.py`, and exposes its `router`, which `app/main.py` mounts under `/api/v1`.
-- **Public interface:** a module's public interface is its `service.py` and `schemas.py`. Another module imports only those: service functions take and return Pydantic schemas or primitive values. No module imports another module's `models`, `router`, or queries its tables directly.
-- **Shared code:** `app/core/` holds cross-cutting infrastructure only: configuration, the database engine and session, security primitives, and shared FastAPI dependencies, including `get_current_user` and `require_role`. It contains no domain logic and imports no module.
-- **Data:** one PostgreSQL database and one Alembic migration history. Each table is owned by exactly one module, and only that module reads it through queries or writes to it. Foreign keys from one module's tables to another's are allowed (for example `shift_assignments.user_id → users.id`).
+- **Module layout:** each module has five files with one responsibility each:
+  - `router.py`: HTTP only. It parses the request into DTOs, calls the service, and maps the result or a domain error to a response. `app/main.py` mounts every module's `router` under `/api/v1`.
+  - `service.py`: the business rules (capacity, who may do what, state changes).
+  - `repository.py`: every SQLAlchemy query and write for the module's tables. The service receives its repository through FastAPI `Depends`, so tests can replace it with a fake.
+  - `models.py`: the SQLAlchemy models (tables).
+  - `schemas.py`: the Pydantic DTOs.
+- **Public interface:** a module's public interface is its `service.py` and `schemas.py`. Another module imports only those: service functions take and return Pydantic schemas or primitive values. No module imports another module's `models`, `repository`, or `router`, or queries its tables directly.
+- **Shared code:** `app/core/` holds cross-cutting infrastructure only: configuration, the database engine and session, security primitives (token handling, password hashing, the role enum), and shared FastAPI dependencies, including `get_current_user` and `require_role`. It contains no domain logic and imports no module: where `core` needs domain data (loading the current user), it declares what it needs and `app/main.py` wires in the module that provides it.
+- **Data:** one PostgreSQL database and one Alembic migration history. Each table is owned by exactly one module, and only that module's repository reads or writes it.
+- **Foreign keys across modules** are allowed (for example `shift_assignments.user_id → users.id`). Every one declares its `ON DELETE` explicitly, and the default for a cross-module key is `RESTRICT`: an operation in one module never cascades into another module's data. Inside a module, `CASCADE` is fine where the child has no meaning without its parent (deleting a shift deletes its assignments). Rows that other modules reference for their history are not deleted physically: users are soft-deleted (marked inactive or deleted), so the shift history keeps who was on each shift.
 - **Communication between modules:** direct in-process calls to the other module's service, inside the same database transaction when needed. We will not add domain events in v0; the notifications work in Phase 1 decides whether to introduce them.
 - **Enforcing boundaries:** CI checks these import rules with `import-linter` contracts (a new dev dependency of `services/api`), so a violation fails the build.
-- **Extracting a module** into `services/<name>/` with its own image requires a new ADR and a concrete reason: it needs to scale or be deployed independently, it needs a different runtime, or another team owns it.
+- **Extracting a module** into `services/<name>/` with its own image requires a new ADR and at least one concrete reason: it needs to scale independently, it needs to be deployed independently, it needs a different runtime or technology, it holds sensitive data that must be isolated from the rest, or another team owns it.
 
 ## Consequences
 
@@ -47,11 +56,15 @@ Easier:
 - Operations that span domains (signing up for a shift with a capacity check) are a single database transaction.
 - Parallel work maps to modules: two sessions working on different modules rarely touch the same files.
 - Boundary violations are caught in CI instead of depending on the reviewer noticing them.
+- Business rules can be unit-tested against a fake repository; the queries are tested once, in the repository, against PostgreSQL.
+- The shift history stays complete after a user is removed, and the database itself blocks a delete that would break it.
 - A module with a clean interface can be extracted later without rewriting its callers' logic, only how they call it.
 
 Harder:
 
 - `import-linter` is one more dependency and one more config to keep up to date: every new module needs its contract.
+- The repository layer adds a file and some boilerplate to every module, even simple ones.
+- Soft-deleted users stay in the database: every query for active users (login, lists, the volunteer picker) has to exclude them, which the `users` repository does in one place. Keeping their personal data indefinitely needs an answer before production (see pending decisions).
 - Going through another module's service instead of joining its tables can cost extra queries (for example, listing shifts with the names of assigned volunteers). We accept that until a measured problem appears.
 - Cross-module foreign keys make extracting a module more expensive: the extraction ADR has to replace them (for example with IDs validated through an API).
 - `app/core/` can turn into a dumping ground. Anything that knows about a domain belongs in that domain's module, not in `core`.
@@ -62,3 +75,4 @@ Pending decisions:
 
 - Whether to introduce domain events, and how background and scheduled work runs (email notifications and reminders in Phase 1).
 - The GCP deployment target (Cloud Run + Cloud SQL or other).
+- Anonymizing a removed user's personal data on request (name replaced, email and phone cleared) while keeping their shift history: Phase 1.
