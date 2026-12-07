@@ -28,7 +28,7 @@ We will merge every change into `main` through a pull request, and nobody pushes
 - PRs that touch the guardrails need the other person's approval before merging, like ADR PRs (ADR 0001): `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/settings.json`, `.githooks/`, `docs/adr/`, and Alembic migrations (`services/api/migrations/`). Changing them binds both engineers, so one person must not change them alone.
 - Until GitHub can enforce it, we enforce it locally:
   - `.githooks/pre-push` rejects any push that updates or deletes `main`. Each clone enables it with `git config core.hooksPath .githooks`.
-  - `.claude/settings.json` denies `git push` to `main` and `--no-verify` pushes for Claude Code.
+  - `.claude/settings.json` denies Claude Code the common forms of pushing to `main` (`origin main`, `+main`, `<ref>:main`, also with `git -C`), `--no-verify` pushes, and changing `core.hooksPath`. These patterns only cover the obvious forms: a bare `git push` while on `main` can't be matched, so **the hook is the real barrier**.
   - `AGENTS.md` tells every agent never to push to `main` or bypass the hook.
 - When the repo gets branch protection (a paid plan or an organization plan), we will add a ruleset on `main` requiring pull requests and blocking force pushes and deletion, and record it by superseding this ADR.
 
