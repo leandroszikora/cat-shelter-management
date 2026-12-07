@@ -46,7 +46,7 @@ git push -u origin docs/adr-NNNN-<slug>
 gh pr create --title "ADR NNNN: <Title>" --reviewer <other person's GitHub user> --body-file <file>
 ```
 
-The team on GitHub: `leandroszikora` (Leandro), `carlasoutocarazo` (Carla). Body:
+The reviewer is the other collaborator: `gh api repos/{owner}/{repo}/collaborators --jq '.[].login'`, minus yourself (`gh api user --jq .login`). Body:
 
 ```markdown
 ## Decision

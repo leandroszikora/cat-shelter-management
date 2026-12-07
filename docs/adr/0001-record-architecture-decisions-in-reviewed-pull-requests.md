@@ -8,7 +8,7 @@ Proposed
 
 ## Context
 
-- Two engineers, Carla and Leandro, build the project, each with their own coding agent (Claude Code, Antigravity). Most decisions come up in a conversation between one person and their agent. The other person isn't there, and the reasoning is lost when that conversation ends.
+- Two engineers build the project, each with their own coding agent (Claude Code, Antigravity). Most decisions come up in a conversation between one person and their agent. The other person isn't there, and the reasoning is lost when that conversation ends.
 - For now we push straight to `main`, without pull requests (see `AGENTS.md`). That's fine for small, reversible code changes. It doesn't work for a decision that binds both of us: one person could record it alone and the other would only find out afterwards.
 - We already chose to write ADRs with Michael Nygard's template in `docs/adr/`, with a shared `adr` skill so every agent writes them the same way. What isn't defined yet is when an ADR is needed, who reviews it, and when it counts as accepted.
 - Agents write quickly and confidently. Without a check, they could create too many ADRs, accept them on their own, or skip the alternatives.

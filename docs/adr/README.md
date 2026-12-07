@@ -13,7 +13,7 @@ The project's architecture decisions, using [Michael Nygard's template](https://
 
 Every ADR goes through its own pull request, and that pull request is only merged after the other person approves it ([ADR 0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md)).
 
-1. **Decide.** Carla or Leandro makes a decision, usually while working with their agent.
+1. **Decide.** One of the engineers makes a decision, usually while working with their agent.
 2. **Triage.** The agent says whether the decision deserves an ADR, and why (criteria in the skill). The person confirms. If it doesn't, it goes in `AGENTS.md` or nowhere.
 3. **Write.** In its own worktree and branch (`docs/adr-NNNN-<slug>`), the agent writes the ADR with the `adr` skill, status `Proposed`, and adds it to the index. Commit: `docs(adr): propose NNNN <short title>`.
 4. **Open the PR.** Title `ADR NNNN: <title>`, with the other person as reviewer.
