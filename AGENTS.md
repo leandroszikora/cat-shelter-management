@@ -131,9 +131,11 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 ### Architecture
 
 - We start with **one modular backend** (`services/api`) split by domain, not with many microservices ([ADR 0003](docs/adr/0003-use-modular-backend.md)).
-- **Inside a module:** `router.py` (HTTP only) → `service.py` (business rules) → `repository.py` (all SQLAlchemy queries) → `models.py`; DTOs in `schemas.py`. The service gets its repository through `Depends`. `app/main.py` mounts each module's `router`.
-- **Between modules:** another module may import only `service` and `schemas`, never `models`, `repository`, or `router`. `import-linter` checks this in CI. Modules call each other directly (no domain events in v0).
-- `app/core/` is shared infrastructure only (config, db, security primitives, the role enum, shared dependencies such as `get_current_user` and `require_role`): no domain logic, no imports from modules.
+- **Inside a module:** `router.py` (HTTP only) → `service.py` (business rules: a service class plus its `get_<module>_service` provider) → `repository.py` (all SQLAlchemy queries) → `models.py`; DTOs in `schemas.py`. Repositories and services are injected with `Depends`. `app/main.py` mounts each module's `router`.
+- **Transactions:** one session per request (`core.db.get_db`) shared by every repository in that request; `get_db` commits before the response is sent and rolls back on errors. Services and repositories never commit.
+- **Between modules:** another module may import only `service` and `schemas`, never `models`, `repository`, or `router`, and receives the other service through `Depends`. `import-linter` checks this in CI. Modules call each other directly (no domain events in v0). No ORM `relationship()` across modules.
+- `app/core/` is shared infrastructure only (config, db, security primitives, the role enum, shared dependencies such as `get_current_user` and `require_role`): no domain logic, no imports from modules. `get_current_user` relies on a `CurrentUserProvider` protocol that the `users` module implements, wired in `app/main.py`.
+- Only `migrations/env.py` imports every module's `models` (for Alembic autogenerate).
 - One database and one Alembic history; each table belongs to one module. Foreign keys across modules are allowed, always with an explicit `ON DELETE` (`RESTRICT` by default across modules). Users are soft-deleted, never deleted physically, so shift history is kept.
 - When a domain has a real reason to be split out (independent scaling or deployment, a different runtime, isolating sensitive data, another team), it moves to `services/<name>/` with its own Docker image. That decision is recorded in an ADR.
 - The API is REST/JSON, versioned under `/api/v1`. The frontend only talks to the API.
