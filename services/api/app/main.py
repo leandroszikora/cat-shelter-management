@@ -1,4 +1,8 @@
-"""FastAPI application entry point."""
+"""FastAPI application factory.
+
+Run it with ``uvicorn app.main:create_app --factory``: there is no module-level
+app, so importing this module reads no configuration.
+"""
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,6 +29,3 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(api_router)
     return app
-
-
-app = create_app()
