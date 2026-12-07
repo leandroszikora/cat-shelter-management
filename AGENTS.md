@@ -39,34 +39,39 @@ There is no public sign-up: coordinators create users. Authorization is **always
 When running multiple agent sessions (e.g. Claude Code and Antigravity) in parallel on the same machine, isolate each session in its own **sibling worktree**:
 
 - **Main checkout (`cat-shelter-management/`):** stays clean on `main`. Use it only to pull, fast-forward merge finished branches, and push.
-- **One worktree + one short-lived branch per task:** create sibling folders under `../cat-shelter-wt/<task>` on branches named `<type>/<short-task>` (e.g. `feat/api-health`, `chore/docker-setup`).
+- **One worktree + one short-lived branch per task:** create sibling folders under `../cat-shelter-wt/<task>` on branches named `<type>/<task>`, where `<type>` is a Conventional Commits type (e.g. `feat/api-health`, `chore/docker-setup`).
+- **This convention applies to every agent.** Don't use an agent's built-in worktree feature (e.g. Claude Code's) unless it creates worktrees with these paths and branch names.
 
 ```bash
-# 1. Create a worktree from up-to-date main
+# 1. From the main checkout: create a worktree from up-to-date main
 git fetch origin
-git worktree add ../cat-shelter-wt/<task> -b feat/<task> origin/main
-cp .env ../cat-shelter-wt/<task>/.env   # once .env exists
+git worktree add ../cat-shelter-wt/<task> -b <type>/<task> origin/main
+# Copy the gitignored local files you use (once they exist):
+cp .env ../cat-shelter-wt/<task>/.env
+cp .claude/settings.local.json ../cat-shelter-wt/<task>/.claude/
 
-# 2. Work, run lint + tests, and commit inside the worktree
+# 2. Inside the worktree: work, run lint + tests, and commit
 
-# 3. Before integrating, rebase onto latest main
+# 3. Inside the worktree: rebase onto latest main (re-run lint + tests if it pulled in changes)
 git fetch origin
 git rebase origin/main
 
-# 4. From the main checkout (on main): fast-forward merge and push
-git merge --ff-only feat/<task>
+# 4. From the main checkout (on main): update main, fast-forward merge, and push
+git pull --ff-only origin main
+git merge --ff-only <type>/<task>
 git push origin main
+# If the push is rejected (someone pushed in between): go back to step 3.
 
-# 5. Clean up
+# 5. From the main checkout: clean up
 git worktree remove ../cat-shelter-wt/<task>
-git branch -d feat/<task>
+git branch -d <type>/<task>
 ```
 
 To avoid non-git conflicts across parallel sessions:
 
 - **Disjoint scope:** don't assign two parallel sessions to edit the same module or shared root files (`AGENTS.md`, `docker-compose.yml`, `pyproject.toml`, `package.json`) at the same time.
 - **Alembic migrations:** only **one** session at a time may generate migrations, so we don't end up with parallel Alembic heads.
-- **Docker Compose & ports:** `.env` is gitignored and must be copied into each worktree. Run `docker compose up` in only one worktree at a time unless `COMPOSE_PROJECT_NAME` and host ports (`API_PORT`, `FRONTEND_PORT`, `DB_PORT`) are parameterized in `.env` (set this up in v0.1).
+- **Docker Compose & ports:** Compose derives the project name from the folder, so each worktree already gets its own containers and volumes. That also means **each worktree starts with an empty database** (run migrations and seeds there). What collides are the host ports: run `docker compose up` in only one worktree at a time until the host ports (`API_PORT`, `FRONTEND_PORT`, `DB_PORT`) are parameterized in `.env` (a v0.1 task, see [docs/roadmap.md](docs/roadmap.md)).
 
 ## Stack
 

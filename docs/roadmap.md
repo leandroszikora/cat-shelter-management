@@ -8,7 +8,7 @@ Goal: a coordinator can add volunteers and publish shifts; volunteers log in, se
 
 ### v0.1 — Foundations
 - Repo layout, AGENTS.md / CLAUDE.md, conventions.
-- `docker compose` with Postgres + API + frontend, with hot reload.
+- `docker compose` with Postgres + API + frontend, with hot reload. Host ports (`API_PORT`, `FRONTEND_PORT`, `DB_PORT`) configurable in `.env` so parallel worktrees can run side by side.
 - FastAPI app with `/health`, environment-based config, SQLAlchemy + Alembic.
 - React + TS + Vite frontend with routing, base layout, and API client.
 - Lint, format, and tests on both layers + CI on GitHub Actions.
