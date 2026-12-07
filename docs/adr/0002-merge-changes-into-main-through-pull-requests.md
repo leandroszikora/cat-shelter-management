@@ -8,7 +8,7 @@ Proposed
 
 ## Context
 
-- Until now we pushed straight to `main` (see `AGENTS.md` before this ADR). Carla and Leandro each work with their own agent, often in parallel sessions and worktrees on the same machine. On the day this ADR was written, two agents committed and pushed to the same `main` checkout within minutes of each other. It worked out, but only by luck.
+- Until now we pushed straight to `main` (see `AGENTS.md` before this ADR). Both engineers work with their own agent, often in parallel sessions and worktrees on the same machine. On the day this ADR was written, two agents committed and pushed to the same `main` checkout within minutes of each other. It worked out, but only by luck.
 - ADRs already go through reviewed pull requests ([ADR 0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md)). Code didn't, so `main` could change with no PR to look back at.
 - We want GitHub to enforce "only pull requests into `main`". On 2026-12-07 the repo is private and owned by a personal account on the Free plan, and GitHub returns 403 for both rulesets and classic branch protection ("Upgrade to GitHub Pro or make this repository public").
 
