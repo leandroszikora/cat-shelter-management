@@ -33,6 +33,7 @@ There is no public sign-up: coordinators create users. Authorization is **always
   - Small, frequent commits; every commit leaves the repo working (lint and tests green).
   - Before pushing: `git pull --rebase origin main`. Never `push --force` to `main`.
   - If a task touches many layers or will take more than a day, let the other person know.
+- **Exception: ADRs go through a pull request** reviewed by the other person (and their agent), and are merged with the `Accepted` status as the last commit. Workflow: [docs/adr/README.md](docs/adr/README.md#workflow).
 
 ### Parallel sessions (`git worktrees`)
 
@@ -163,7 +164,7 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
 3. Before calling something done: run lint and tests for the layer you touched and report the actual result.
 4. Schema change ⇒ new migration. API change ⇒ update the frontend types.
 5. Don't add new dependencies without mentioning and justifying them.
-6. Architecture decision ⇒ ADR using the `adr` skill. Before an architecture change, check `docs/adr/README.md`; don't contradict an accepted ADR without proposing to supersede it.
+6. When the person makes an architecture or process decision, say whether it deserves an ADR and why; if they confirm, write it with the `adr` skill in its own PR. Never mark an ADR `Accepted` until the reviewer has approved the PR. Before an architecture change, check `docs/adr/README.md`; don't contradict an accepted ADR without proposing to supersede it.
 7. Skills, reusable prompts, and shared workflows go in `.agents/skills/<name>/SKILL.md`, not in agent-specific folders.
 8. When working in parallel sessions, check your current branch (`git branch --show-current`) before editing: never edit directly on `main`, stay strictly inside your assigned worktree, and don't create, remove, or merge worktrees unless asked.
 9. If you discover a new convention or something non-obvious about the project, propose adding it to this file.

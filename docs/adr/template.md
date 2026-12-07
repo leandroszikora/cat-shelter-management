@@ -8,7 +8,7 @@ Proposed | Accepted | Rejected | Deprecated | Superseded by [NNNN](NNNN-title.md
 
 ## Context
 
-The problem we face and the forces in tension (technical, team, business, cost). Facts, not opinions. Date any figures that may change (prices, volumes).
+The problem we face and the forces in tension (technical, team, business, cost), and the options we considered. Facts, not opinions. Date any figures that may change (prices, volumes).
 
 ## Decision
 
