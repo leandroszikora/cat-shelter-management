@@ -33,7 +33,7 @@ There is no public sign-up: coordinators create users. Authorization is **always
   - Small, frequent commits; every commit leaves the repo working (lint and tests green).
   - Before pushing: `git pull --rebase origin main`. Never `push --force` to `main`.
   - If a task touches many layers or will take more than a day, let the other person know.
-- **Exception: ADRs go through a pull request** reviewed by the other person (and their agent), and are merged with the `Accepted` status as the last commit. Workflow: [docs/adr/README.md](docs/adr/README.md#workflow).
+- **ADRs** go through their own pull request, which the other person (and their agent) must approve before it is merged; the `Accepted` status is its last commit. Workflow: [docs/adr/README.md](docs/adr/README.md#workflow).
 
 ### Parallel sessions (`git worktrees`)
 
