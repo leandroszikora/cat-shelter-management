@@ -168,6 +168,21 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
 - **No personal names:** team members are referred to by role, never by name, in everything committed or posted to GitHub (rule 10 below).
 - **Design:** the visual design lives in a private Figma file. Never commit Figma links. Implement designs with the `figma-to-code` skill and follow [docs/design.md](docs/design.md): components use design tokens only, no hardcoded colors or sizes. The Figma Make prototype's code is synced into `design/figma-make/` with the same skill; it is a reference that `frontend/` never imports.
 
+### Backend design
+
+- **API** ([ADR 0006](docs/adr/0006-design-the-http-api-as-resource-oriented-rest.md)): resource-oriented REST under `/api/v1`, plural nouns, no verbs in paths; `PATCH` for updates (no `PUT`); actions as sub-resources (`POST /shifts/{id}/assignments`); `me` aliases the current user (`/users/me`); only `POST /auth/login` and `/auth/logout` are verbs.
+  - Pydantic DTOs (`<Resource>Create` / `Update` / `Read`) on every request and response, `snake_case` fields, never ORM objects.
+  - Errors are RFC 9457 problem details with a stable `code`; the frontend shows messages by `code`, never the `detail` text.
+  - Collections return `{"items", "total", "limit", "offset"}`.
+  - Frontend types are generated from the OpenAPI document with `openapi-typescript`; CI fails if they are stale.
+- **SOLID, applied concretely:**
+  - *Single responsibility:* routers only translate HTTP (parse, call the service, map the result or error to a status code); services hold the business rules; persistence details stay out of routers.
+  - *Open/closed:* add behavior by adding code (a new module, a new strategy) rather than by growing `if` chains in existing code.
+  - *Liskov:* subtypes and implementations of an interface must be usable wherever the interface is expected, without special cases.
+  - *Interface segregation:* small, focused service functions and DTOs; no "god" schemas shared by every endpoint.
+  - *Dependency inversion:* services receive what they depend on (database session, clock, settings, other services) through FastAPI `Depends` or arguments, never by importing globals, so tests can replace them.
+- **Design patterns:** use a pattern when it solves a problem the code has now, not one it might have. When you see one that fits, propose it before introducing it: name the pattern, the problem it solves here, and what it costs. Patterns already in play: dependency injection (`Depends`), DTOs, repository per module, and a session per request as the unit of work ([ADR 0003](docs/adr/0003-use-modular-backend.md)).
+
 ## Rules for agents
 
 1. Read this file and make sure you understand the task's acceptance criteria before starting.
