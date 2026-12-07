@@ -24,7 +24,8 @@ Options considered:
 We will merge every change into `main` through a pull request, and nobody pushes to `main` directly.
 
 - PRs are merged with rebase and merge.
-- Code PRs can be merged by their author once lint and tests are green. Review is optional. ADR PRs keep the approval rule of ADR 0001.
+- Code PRs can be merged by their author once lint and tests are green. Review is optional.
+- PRs that touch the guardrails need the other person's approval before merging, like ADR PRs (ADR 0001): `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/settings.json`, `.githooks/`, `docs/adr/`, and Alembic migrations (`services/api/migrations/`). Changing them binds both engineers, so one person must not change them alone.
 - Until GitHub can enforce it, we enforce it locally:
   - `.githooks/pre-push` rejects any push that updates or deletes `main`. Each clone enables it with `git config core.hooksPath .githooks`.
   - `.claude/settings.json` denies `git push` to `main` and `--no-verify` pushes for Claude Code.
@@ -38,5 +39,6 @@ We will merge every change into `main` through a pull request, and nobody pushes
 - Small fixes take a few more steps (branch, PR, merge).
 - The protection is local and can be bypassed: someone who never enables the hook, uses `--no-verify`, or pushes from another tool (an IDE, the GitHub web editor) can still update `main`. GitHub's own "merge" button and `gh pr merge` are unaffected, which is intended.
 - Antigravity has no equivalent of the Claude Code deny rules: for it we rely on the hook and on `AGENTS.md`.
-- Without required reviews, a code PR is only as good as its author's checks. If that proves too weak, requiring approval is a new ADR.
+- Without required reviews, a code PR outside the guardrail paths is only as good as its author's checks. If that proves too weak, requiring approval for every PR is a new ADR.
+- The guardrail list has to be kept up to date by hand: a new file that changes how agents or the team work belongs on it.
 - CI (planned for v0.1) will run on these PRs; until then, "green" means lint and tests run locally.

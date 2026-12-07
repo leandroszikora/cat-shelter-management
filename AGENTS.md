@@ -31,7 +31,8 @@ There is no public sign-up: coordinators create users. Authorization is **always
 - Two engineers, each with their own agent, committing to the **same repo**.
 - **Every change reaches `main` through a pull request** ([ADR 0002](docs/adr/0002-merge-changes-into-main-through-pull-requests.md)). Nobody pushes to `main`, not even small fixes.
   - Small PRs, small and frequent commits; every commit leaves the repo working (lint and tests green).
-  - Code PRs: the author merges once lint and tests are green; a review from the other person is welcome but not required. ADR PRs always need approval (next point).
+  - Code PRs: the author merges once lint and tests are green; a review from the other person is welcome but not required.
+  - **Guardrail PRs need the other person's approval:** any PR touching `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/settings.json`, `.githooks/`, `docs/adr/`, or Alembic migrations. ADR PRs too (next point).
   - Merge with **rebase and merge** (linear history, individual commits kept).
   - Never `push --force` to `main`; `--force-with-lease` on your own branch is fine.
   - If a task touches many layers or will take more than a day, let the other person know.
