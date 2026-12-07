@@ -34,6 +34,40 @@ There is no public sign-up: coordinators create users. Authorization is **always
   - Before pushing: `git pull --rebase origin main`. Never `push --force` to `main`.
   - If a task touches many layers or will take more than a day, let the other person know.
 
+### Parallel sessions (`git worktrees`)
+
+When running multiple agent sessions (e.g. Claude Code and Antigravity) in parallel on the same machine, isolate each session in its own **sibling worktree**:
+
+- **Main checkout (`cat-shelter-management/`):** stays clean on `main`. Use it only to pull, fast-forward merge finished branches, and push.
+- **One worktree + one short-lived branch per task:** create sibling folders under `../cat-shelter-wt/<task>` on branches named `<type>/<short-task>` (e.g. `feat/api-health`, `chore/docker-setup`).
+
+```bash
+# 1. Create a worktree from up-to-date main
+git fetch origin
+git worktree add ../cat-shelter-wt/<task> -b feat/<task> origin/main
+cp .env ../cat-shelter-wt/<task>/.env   # once .env exists
+
+# 2. Work, run lint + tests, and commit inside the worktree
+
+# 3. Before integrating, rebase onto latest main
+git fetch origin
+git rebase origin/main
+
+# 4. From the main checkout (on main): fast-forward merge and push
+git merge --ff-only feat/<task>
+git push origin main
+
+# 5. Clean up
+git worktree remove ../cat-shelter-wt/<task>
+git branch -d feat/<task>
+```
+
+To avoid non-git conflicts across parallel sessions:
+
+- **Disjoint scope:** don't assign two parallel sessions to edit the same module or shared root files (`AGENTS.md`, `docker-compose.yml`, `pyproject.toml`, `package.json`) at the same time.
+- **Alembic migrations:** only **one** session at a time may generate migrations, so we don't end up with parallel Alembic heads.
+- **Docker Compose & ports:** `.env` is gitignored and must be copied into each worktree. Run `docker compose up` in only one worktree at a time unless `COMPOSE_PROJECT_NAME` and host ports (`API_PORT`, `FRONTEND_PORT`, `DB_PORT`) are parameterized in `.env` (set this up in v0.1).
+
 ## Stack
 
 | Layer | Technology |
@@ -126,4 +160,5 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
 5. Don't add new dependencies without mentioning and justifying them.
 6. Architecture decision ⇒ ADR using the `adr` skill. Before an architecture change, check `docs/adr/README.md`; don't contradict an accepted ADR without proposing to supersede it.
 7. Skills, reusable prompts, and shared workflows go in `.agents/skills/<name>/SKILL.md`, not in agent-specific folders.
-8. If you discover a new convention or something non-obvious about the project, propose adding it to this file.
+8. When working in parallel sessions, check your current branch (`git branch --show-current`) before editing: never edit directly on `main`, stay strictly inside your assigned worktree, and don't create, remove, or merge worktrees unless asked.
+9. If you discover a new convention or something non-obvious about the project, propose adding it to this file.
