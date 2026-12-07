@@ -28,4 +28,4 @@ Code that depends on a decision is not merged into `main` while its ADR is still
 | No. | Decision | Status |
 |---|---|---|
 | [0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md) | Record architecture decisions in reviewed pull requests | Accepted |
-| [0002](0002-merge-changes-into-main-through-pull-requests.md) | Merge changes into main through pull requests | Proposed |
+| [0002](0002-merge-changes-into-main-through-pull-requests.md) | Merge changes into main through pull requests | Accepted |
