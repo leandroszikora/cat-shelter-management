@@ -87,16 +87,25 @@ Give the person your draft review and a recommendation (approve / request change
 
 To reject the decision itself (not just ask for changes), post `--request-changes` with a body that starts with `Reject: <reason>`. The author then records it as `Rejected` (section 5).
 
-Changes requested → the author pushes new commits to the same branch, so the reviewer can see what changed. No force-push, except the conflict rebase in section 5.1.
+Changes requested → the author pushes new commits to the same branch, so the reviewer can see what changed. No force-push, except a conflict rebase (next section).
+
+### Conflicts with `main` (author)
+
+If the PR conflicts with `main` (`gh pr view <PR> --json mergeable` is `CONFLICTING`), rebase onto it: `git fetch origin && git rebase origin/main && git push --force-with-lease`. This is the only force-push allowed on an ADR branch. Don't merge `origin/main` into the branch: rebase and merge can't replay a conflict resolution kept in a merge commit. If there's no conflict, don't rebase: `gh pr merge --rebase` handles a `main` that moved.
+
+A conflict resolution is new content, so the reviewer must see it:
+
+- **Before approval:** resolve the conflict as soon as it appears, so the reviewer approves the final text. In the PR, say which files conflicted and how you resolved them.
+- **After approval:** resolve it the same way, say so in the PR, and ask the reviewer to look again (`gh pr edit <PR> --add-reviewer <user>`). GitHub keeps the old approval after a force-push, but it doesn't count: wait for a new approval submitted after the rebase before section 5.
 
 ## 5. Accept or reject (author, after the review)
 
 Only after one of these, checked with `gh pr view <PR> --json reviewDecision,reviews`:
 
-- **Accepted:** the reviewer approved the PR.
+- **Accepted:** the reviewer approved the PR's current content. An approval from before a conflict rebase doesn't count (see "Conflicts with `main`").
 - **Rejected:** the reviewer requested changes with a review starting with `Reject: <reason>`, or the author drops the decision.
 
-1. If `main` moved and the PR **conflicts** (`gh pr view <PR> --json mergeable` is `CONFLICTING`), rebase first: `git fetch origin && git rebase origin/main && git push --force-with-lease`, and say so in the PR. This is the only force-push allowed on an ADR branch. If there's no conflict, don't rebase: `gh pr merge --rebase` handles a `main` that moved. Don't merge `origin/main` into the branch either: rebase and merge can't replay a conflict resolution kept in a merge commit.
+1. Check that the PR doesn't conflict with `main`. If it does, stop: follow "Conflicts with `main`" in section 4, which needs a new approval before you continue.
 2. The last commit changes only:
    - **Status:** `Accepted` (or `Rejected`).
    - **Date:** today.
