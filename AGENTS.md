@@ -28,7 +28,7 @@ There is no public sign-up: coordinators create users. Authorization is **always
 
 ## Team and workflow
 
-- Two engineers (Carla and Leandro), each with their own agent, committing to the **same repo**.
+- Two engineers, each with their own agent, committing to the **same repo**.
 - **Every change reaches `main` through a pull request** ([ADR 0002](docs/adr/0002-merge-changes-into-main-through-pull-requests.md)). Nobody pushes to `main`, not even small fixes.
   - Small PRs, small and frequent commits; every commit leaves the repo working (lint and tests green).
   - Code PRs: the author merges once lint and tests are green; a review from the other person is welcome but not required. ADR PRs always need approval (next point).
