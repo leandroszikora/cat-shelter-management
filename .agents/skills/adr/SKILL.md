@@ -85,7 +85,7 @@ Give the person your draft review and a recommendation (approve / request change
 
 To reject the decision itself (not just ask for changes), post `--request-changes` with a body that starts with `Reject: <reason>`. The author then records it as `Rejected` (section 5).
 
-Changes requested → the author pushes new commits to the same branch (no force-push, so the reviewer can see what changed).
+Changes requested → the author pushes new commits to the same branch, so the reviewer can see what changed. No force-push, except the conflict rebase in section 5.1.
 
 ## 5. Accept or reject (author, after approval)
 
@@ -94,7 +94,7 @@ Only after one of these, checked with `gh pr view <PR> --json reviewDecision,rev
 - **Accepted:** the reviewer approved the PR.
 - **Rejected:** the reviewer requested changes with a review starting with `Reject: <reason>`, or the author drops the decision. Quote the reason in the ADR's Context or Consequences.
 
-1. If `main` moved and the PR conflicts, rebase first: `git fetch origin && git rebase origin/main && git push --force-with-lease`.
+1. If `main` moved and the PR **conflicts** (`gh pr view <PR> --json mergeable` is `CONFLICTING`), rebase first: `git fetch origin && git rebase origin/main && git push --force-with-lease`, and say so in the PR. This is the only force-push allowed on an ADR branch. If there's no conflict, don't rebase: `gh pr merge --rebase` handles a `main` that moved. Don't merge `origin/main` into the branch either: rebase and merge can't replay a conflict resolution kept in a merge commit.
 2. The last commit changes only:
    - **Status:** `Accepted` (or `Rejected`).
    - **Date:** today.
