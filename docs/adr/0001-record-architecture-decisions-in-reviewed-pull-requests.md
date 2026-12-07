@@ -29,7 +29,7 @@ We will record every ADR through its own pull request, following the workflow in
 - Once the reviewer approves, the last commit of the PR changes only the status to `Accepted` (or `Rejected`), and the PR is merged with rebase and merge, so that commit stays in `main`.
 - An agent never marks an ADR `Accepted` before the reviewer has approved the PR.
 
-ADRs are the only exception to pushing straight to `main`.
+Whatever rule applies to other changes, an ADR pull request is only merged after the other person approves it.
 
 ## Consequences
 
@@ -38,4 +38,4 @@ ADRs are the only exception to pushing straight to `main`.
 - Decisions get slower: a decision waits until the other person reviews it. Code that depends on it can't be merged into `main` until then, so a pending ADR can block work. If reviews get slow, we need to agree on an expected response time.
 - Two ADR PRs open at the same time could take the same number or conflict on the index. The skill counts open PRs when picking a number, and the second PR to merge rebases.
 - The process requires `gh` (GitHub CLI) with access to the repo for every agent that writes or reviews ADRs.
-- If code also moves to pull requests in the future, that decision gets its own ADR, and this one may be superseded.
+- How other changes reach `main` is a separate decision with its own ADR. Whatever it says, ADR pull requests still need the other person's approval.
