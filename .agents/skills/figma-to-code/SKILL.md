@@ -60,7 +60,7 @@ Write in the project's own stack and structure, not the literal Figma/MCP output
 - No hardcoded values, no absolute positioning copied from Figma: use flex/grid.
 - Mobile-first: build the phone layout first, then larger breakpoints if the design has them.
 - Accessible: semantic elements, labels, focus states, AA contrast.
-- No UI text in images; keep strings easy to extract later (i18n is pending).
+- No UI text in images or inside components: every text is a key in `frontend/src/locales/{ca,es,en}.json` used with `t("key")` (ADR 0008). Add new keys to the three files; draft translations are fine but say which ones need a review by a speaker.
 - Icons/images: export SVG to `frontend/src/assets/`.
 
 ## Updating docs

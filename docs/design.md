@@ -14,7 +14,7 @@ How the app's own visual design gets from Figma into code.
 - **Mobile-first.** Volunteers mostly use the app on their phones; every screen must work at 360px width before it's laid out for desktop.
 - **Accessible.** WCAG 2.1 AA contrast, visible focus states, every form field has a label, nothing relies on color alone (e.g. a full shift shows a text/icon, not just a red tint).
 - **Calm and clear.** Shift status (open, full, signed up) must be readable at a glance.
-- **Language-neutral.** UI languages are not decided yet: don't bake text into images and leave room for longer strings.
+- **Multilingual.** The UI is in Catalan (default), Spanish, and English ([ADR 0008](adr/0008-internationalize-the-frontend-with-react-i18next.md)): don't bake text into images and leave room for longer strings, since the same text can be much longer in another language.
 
 ## Tokens
 
