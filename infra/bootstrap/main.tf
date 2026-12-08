@@ -11,10 +11,16 @@ locals {
     "sts.googleapis.com",
   ])
 
-  deployer_project_roles = toset([
+  planner_project_roles = toset([
+    "roles/iam.securityReviewer",
+    "roles/secretmanager.viewer",
+    "roles/viewer",
+  ])
+
+  applier_project_roles = toset([
     "roles/artifactregistry.admin",
-    "roles/compute.networkAdmin",
     "roles/cloudsql.admin",
+    "roles/compute.networkAdmin",
     "roles/iam.serviceAccountAdmin",
     "roles/iam.serviceAccountUser",
     "roles/resourcemanager.projectIamAdmin",
@@ -24,9 +30,19 @@ locals {
     "roles/serviceusage.serviceUsageAdmin",
   ])
 
-  project_role_pairs = flatten([
+  planner_role_pairs = flatten([
     for project in local.managed_projects : [
-      for role in local.deployer_project_roles : {
+      for role in local.planner_project_roles : {
+        key     = "${project}:${role}"
+        project = project
+        role    = role
+      }
+    ]
+  ])
+
+  applier_role_pairs = flatten([
+    for project in local.managed_projects : [
+      for role in local.applier_project_roles : {
         key     = "${project}:${role}"
         project = project
         role    = role
@@ -74,27 +90,50 @@ resource "google_storage_bucket" "tfstate" {
   depends_on = [google_project_service.bootstrap]
 }
 
-resource "google_service_account" "github_actions" {
+resource "google_service_account" "github_actions_planner" {
   project      = var.project_id
-  account_id   = "github-actions-deployer"
-  display_name = "GitHub Actions Terraform & Cloud Run Deployer"
-  description  = "Keyless CI/CD deployer used by GitHub Actions via Workload Identity Federation."
+  account_id   = "github-actions-planner"
+  display_name = "GitHub Actions Terraform Planner (Read-Only)"
+  description  = "Read-only CI identity used by pull requests to run terraform plan via Workload Identity Federation."
 
   depends_on = [google_project_service.bootstrap]
 }
 
-resource "google_storage_bucket_iam_member" "deployer_state_admin" {
-  bucket = google_storage_bucket.tfstate.name
-  role   = "roles/storage.objectAdmin"
-  member = "serviceAccount:${google_service_account.github_actions.email}"
+resource "google_service_account" "github_actions_applier" {
+  project      = var.project_id
+  account_id   = "github-actions-applier"
+  display_name = "GitHub Actions Terraform Applier (main only)"
+  description  = "Deployer CI identity restricted via OIDC attribute.ref to refs/heads/main."
+
+  depends_on = [google_project_service.bootstrap]
 }
 
-resource "google_project_iam_member" "deployer_roles" {
-  for_each = { for pair in local.project_role_pairs : pair.key => pair }
+resource "google_storage_bucket_iam_member" "planner_state_viewer" {
+  bucket = google_storage_bucket.tfstate.name
+  role   = "roles/storage.objectViewer"
+  member = "serviceAccount:${google_service_account.github_actions_planner.email}"
+}
+
+resource "google_storage_bucket_iam_member" "applier_state_admin" {
+  bucket = google_storage_bucket.tfstate.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.github_actions_applier.email}"
+}
+
+resource "google_project_iam_member" "planner_roles" {
+  for_each = { for pair in local.planner_role_pairs : pair.key => pair }
 
   project = each.value.project
   role    = each.value.role
-  member  = "serviceAccount:${google_service_account.github_actions.email}"
+  member  = "serviceAccount:${google_service_account.github_actions_planner.email}"
+}
+
+resource "google_project_iam_member" "applier_roles" {
+  for_each = { for pair in local.applier_role_pairs : pair.key => pair }
+
+  project = each.value.project
+  role    = each.value.role
+  member  = "serviceAccount:${google_service_account.github_actions_applier.email}"
 }
 
 resource "google_iam_workload_identity_pool" "github" {
@@ -111,7 +150,7 @@ resource "google_iam_workload_identity_pool_provider" "github" {
   workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
   workload_identity_pool_provider_id = "github-oidc"
   display_name                       = "GitHub OIDC Provider"
-  description                        = "Trusts tokens issued by GitHub Actions for ${var.github_repository}."
+  description                        = "Trusts tokens issued by GitHub Actions exclusively for ${var.github_repository}."
 
   attribute_mapping = {
     "google.subject"       = "assertion.sub"
@@ -127,8 +166,14 @@ resource "google_iam_workload_identity_pool_provider" "github" {
   }
 }
 
-resource "google_service_account_iam_member" "github_oidc_binding" {
-  service_account_id = google_service_account.github_actions.name
+resource "google_service_account_iam_member" "planner_oidc_binding" {
+  service_account_id = google_service_account.github_actions_planner.name
   role               = "roles/iam.workloadIdentityUser"
   member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository/${var.github_repository}"
+}
+
+resource "google_service_account_iam_member" "applier_oidc_binding" {
+  service_account_id = google_service_account.github_actions_applier.name
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.ref/refs/heads/main"
 }

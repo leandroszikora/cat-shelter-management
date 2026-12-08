@@ -1,40 +1,3 @@
-resource "google_cloud_run_v2_service" "frontend" {
-  name                = "${local.name_prefix}-frontend"
-  project             = var.project_id
-  location            = var.region
-  ingress             = "INGRESS_TRAFFIC_ALL"
-  deletion_protection = var.deletion_protection
-  labels              = local.common_labels
-
-  template {
-    service_account = google_service_account.frontend.email
-
-    scaling {
-      min_instance_count = var.frontend_min_instances
-      max_instance_count = var.frontend_max_instances
-    }
-
-    containers {
-      image = var.frontend_image
-
-      ports {
-        container_port = 8080
-      }
-
-      resources {
-        limits = {
-          cpu    = "1"
-          memory = "256Mi"
-        }
-        cpu_idle          = true
-        startup_cpu_boost = true
-      }
-    }
-  }
-
-  depends_on = [google_project_service.platform]
-}
-
 resource "google_cloud_run_v2_service" "api" {
   name                = "${local.name_prefix}-api"
   project             = var.project_id
@@ -88,7 +51,7 @@ resource "google_cloud_run_v2_service" "api" {
 
       env {
         name  = "CORS_ORIGINS"
-        value = join(",", distinct(concat([google_cloud_run_v2_service.frontend.uri], var.extra_cors_origins)))
+        value = join(",", distinct(var.extra_cors_origins))
       }
 
       env {
@@ -144,6 +107,48 @@ resource "google_cloud_run_v2_service" "api" {
     google_secret_manager_secret_version.database_url,
     google_secret_manager_secret_version.jwt_secret,
   ]
+}
+
+resource "google_cloud_run_v2_service" "frontend" {
+  name                = "${local.name_prefix}-frontend"
+  project             = var.project_id
+  location            = var.region
+  ingress             = "INGRESS_TRAFFIC_ALL"
+  deletion_protection = var.deletion_protection
+  labels              = local.common_labels
+
+  template {
+    service_account = google_service_account.frontend.email
+
+    scaling {
+      min_instance_count = var.frontend_min_instances
+      max_instance_count = var.frontend_max_instances
+    }
+
+    containers {
+      image = var.frontend_image
+
+      ports {
+        container_port = 8080
+      }
+
+      resources {
+        limits = {
+          cpu    = "1"
+          memory = "256Mi"
+        }
+        cpu_idle          = true
+        startup_cpu_boost = true
+      }
+
+      env {
+        name  = "API_UPSTREAM_URL"
+        value = google_cloud_run_v2_service.api.uri
+      }
+    }
+  }
+
+  depends_on = [google_project_service.platform]
 }
 
 resource "google_cloud_run_v2_job" "migrations" {

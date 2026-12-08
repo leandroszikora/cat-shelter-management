@@ -3,23 +3,6 @@ resource "random_password" "jwt_secret" {
   special = false
 }
 
-resource "google_secret_manager_secret" "db_password" {
-  project   = var.project_id
-  secret_id = "${local.name_prefix}-db-password"
-  labels    = local.common_labels
-
-  replication {
-    auto {}
-  }
-
-  depends_on = [google_project_service.platform]
-}
-
-resource "google_secret_manager_secret_version" "db_password" {
-  secret      = google_secret_manager_secret.db_password.id
-  secret_data = random_password.db_password.result
-}
-
 resource "google_secret_manager_secret" "database_url" {
   project   = var.project_id
   secret_id = "${local.name_prefix}-database-url"

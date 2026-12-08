@@ -7,7 +7,7 @@ variables {
   deletion_protection = false
 }
 
-run "provisions_private_postgres16_and_cloud_run_services" {
+run "provisions_private_postgres16_and_same_origin_cloud_run_services" {
   command = plan
 
   assert {
@@ -38,6 +38,11 @@ run "provisions_private_postgres16_and_cloud_run_services" {
   assert {
     condition     = google_cloud_run_v2_service.api.template[0].containers[0].startup_probe[0].http_get[0].path == "/api/v1/health"
     error_message = "API startup probe must target /api/v1/health."
+  }
+
+  assert {
+    condition     = contains([for e in google_cloud_run_v2_service.frontend.template[0].containers[0].env : e.name], "API_UPSTREAM_URL")
+    error_message = "Frontend Nginx container must receive API_UPSTREAM_URL to reverse-proxy /api/* same-origin."
   }
 
   assert {

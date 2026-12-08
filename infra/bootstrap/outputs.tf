@@ -8,7 +8,12 @@ output "workload_identity_provider" {
   value       = google_iam_workload_identity_pool_provider.github.name
 }
 
-output "deployer_service_account_email" {
-  description = "Email of the GitHub Actions deployer service account (set as GCP_SERVICE_ACCOUNT in GitHub)."
-  value       = google_service_account.github_actions.email
+output "planner_service_account_email" {
+  description = "Email of the read-only GitHub Actions planner service account (set as GCP_PLANNER_SERVICE_ACCOUNT in GitHub)."
+  value       = google_service_account.github_actions_planner.email
+}
+
+output "applier_service_account_email" {
+  description = "Email of the main-restricted GitHub Actions applier service account (set as GCP_APPLIER_SERVICE_ACCOUNT in GitHub)."
+  value       = google_service_account.github_actions_applier.email
 }

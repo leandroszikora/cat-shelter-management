@@ -7,7 +7,15 @@ variables {
   target_project_ids = ["cat-shelter-staging", "cat-shelter-prod"]
 }
 
-run "creates_hardened_tfstate_bucket_and_oidc_pool" {
+override_resource {
+  target          = google_iam_workload_identity_pool.github
+  override_during = plan
+  values = {
+    name = "projects/123456789/locations/global/workloadIdentityPools/github-actions-pool"
+  }
+}
+
+run "creates_hardened_tfstate_bucket_and_split_oidc_identities" {
   command = plan
 
   assert {
@@ -43,6 +51,16 @@ run "creates_hardened_tfstate_bucket_and_oidc_pool" {
   assert {
     condition     = google_iam_workload_identity_pool_provider.github.attribute_condition == "assertion.repository == \"example-org/cat-shelter-management\""
     error_message = "OIDC attribute_condition must restrict tokens to the configured GitHub repository."
+  }
+
+  assert {
+    condition     = google_storage_bucket_iam_member.planner_state_viewer.role == "roles/storage.objectViewer"
+    error_message = "Planner service account must only receive read-only objectViewer access on the tfstate bucket."
+  }
+
+  assert {
+    condition     = endswith(google_service_account_iam_member.applier_oidc_binding.member, "/attribute.ref/refs/heads/main")
+    error_message = "Applier OIDC binding must restrict impersonation strictly to refs/heads/main."
   }
 }
 

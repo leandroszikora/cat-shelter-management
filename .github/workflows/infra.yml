@@ -12,6 +12,12 @@ on:
       - "infra/**"
       - ".github/workflows/infra.yml"
   workflow_dispatch:
+    inputs:
+      apply_prod:
+        description: "Run terraform apply on prod (requires main branch)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -27,7 +33,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "~1.10.0"
+          terraform_version: "~1.17.0"
 
       - name: Cache TFLint plugins
         uses: actions/cache@v4
@@ -38,7 +44,7 @@ jobs:
       - name: Setup TFLint
         uses: terraform-linters/setup-tflint@v4
         with:
-          tflint_version: v0.55.1
+          tflint_version: v0.66.0
 
       - name: Run Terraform fmt, tflint, validate, and test
         run: bash infra/scripts/check.sh
@@ -49,6 +55,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request' &&
       vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' &&
+      vars.GCP_PLANNER_SERVICE_ACCOUNT != '' &&
       vars.TF_STATE_BUCKET != '' &&
       vars.GCP_PROJECT_ID_STAGING != ''
     runs-on: ubuntu-latest
@@ -59,16 +66,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Authenticate to Google Cloud via OIDC
+      - name: Authenticate to Google Cloud via OIDC (read-only planner)
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          service_account: ${{ vars.GCP_PLANNER_SERVICE_ACCOUNT }}
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "~1.10.0"
+          terraform_version: "~1.17.0"
 
       - name: Terraform Init (remote GCS state)
         working-directory: infra/envs/staging
@@ -80,7 +87,7 @@ jobs:
         working-directory: infra/envs/staging
         env:
           TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID_STAGING }}
-        run: terraform plan -input=false -no-color
+        run: terraform plan -lock=false -input=false -no-color
 
   plan-prod:
     name: Terraform Plan (prod)
@@ -88,6 +95,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request' &&
       vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' &&
+      vars.GCP_PLANNER_SERVICE_ACCOUNT != '' &&
       vars.TF_STATE_BUCKET != '' &&
       vars.GCP_PROJECT_ID_PROD != ''
     runs-on: ubuntu-latest
@@ -98,16 +106,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Authenticate to Google Cloud via OIDC
+      - name: Authenticate to Google Cloud via OIDC (read-only planner)
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          service_account: ${{ vars.GCP_PLANNER_SERVICE_ACCOUNT }}
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "~1.10.0"
+          terraform_version: "~1.17.0"
 
       - name: Terraform Init (remote GCS state)
         working-directory: infra/envs/prod
@@ -119,7 +127,7 @@ jobs:
         working-directory: infra/envs/prod
         env:
           TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID_PROD }}
-        run: terraform plan -input=false -no-color
+        run: terraform plan -lock=false -input=false -no-color
 
   apply-staging:
     name: Terraform Apply (staging)
@@ -128,6 +136,7 @@ jobs:
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
       vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' &&
+      vars.GCP_APPLIER_SERVICE_ACCOUNT != '' &&
       vars.TF_STATE_BUCKET != '' &&
       vars.GCP_PROJECT_ID_STAGING != ''
     runs-on: ubuntu-latest
@@ -142,16 +151,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Authenticate to Google Cloud via OIDC
+      - name: Authenticate to Google Cloud via OIDC (main applier)
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          service_account: ${{ vars.GCP_APPLIER_SERVICE_ACCOUNT }}
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "~1.10.0"
+          terraform_version: "~1.17.0"
 
       - name: Terraform Init (remote GCS state)
         working-directory: infra/envs/staging
@@ -166,12 +175,14 @@ jobs:
         run: terraform apply -auto-approve -input=false
 
   apply-prod:
-    name: Terraform Apply (prod)
-    needs: [apply-staging]
+    name: Terraform Apply (prod — manual dispatch only)
+    needs: [lint-and-test]
     if: >-
-      github.event_name == 'push' &&
+      github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&
+      inputs.apply_prod == true &&
       vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' &&
+      vars.GCP_APPLIER_SERVICE_ACCOUNT != '' &&
       vars.TF_STATE_BUCKET != '' &&
       vars.GCP_PROJECT_ID_PROD != ''
     runs-on: ubuntu-latest
@@ -186,16 +197,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Authenticate to Google Cloud via OIDC
+      - name: Authenticate to Google Cloud via OIDC (main applier)
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          service_account: ${{ vars.GCP_APPLIER_SERVICE_ACCOUNT }}
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "~1.10.0"
+          terraform_version: "~1.17.0"
 
       - name: Terraform Init (remote GCS state)
         working-directory: infra/envs/prod
