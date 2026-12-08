@@ -29,7 +29,7 @@ flowchart LR
 | `docker-compose.yml` | Runs all three locally with hot reload. | Planned (v0.1) |
 | Google Cloud | Production. | Pending decision (Phase 1) |
 
-The browser calls the API directly: in local development the frontend runs on its own origin (`http://localhost:5173` by default), so the API allows it through CORS with credentials (`CORS_ORIGINS`, explicit origins only, never `*`). The proposed REST API ADR requires the frontend and the API to be served same-site (a `SameSite=Lax` session cookie needs it); how production achieves that is part of the deployment decision.
+The browser calls the API directly: in local development the frontend runs on its own origin (`http://localhost:5173` by default), so the API allows it through CORS with credentials (`CORS_ORIGINS`, explicit origins only, never `*`). [ADR 0006](adr/0006-design-the-http-api-as-resource-oriented-rest.md) requires the frontend and the API to be served same-site in production (a `SameSite=Lax` session cookie needs it); how that is done is part of the deployment decision.
 
 ## Backend
 
@@ -61,7 +61,7 @@ The arrows between modules are examples of the allowed direction, not a fixed de
 - **Checked in CI:** `import-linter` contracts in `services/api/pyproject.toml` fail the build on a forbidden import. A new module is covered automatically by the `app.modules.*` pattern.
 - **The app factory:** there is no module-level app. `uvicorn app.main:create_app --factory` builds it, so importing `app.main` reads no configuration and tests can pass their own `Settings`.
 
-Planned modules for v0: `auth` (login, logout, `/me`), `users` (users, roles, activation), and `shifts` (shifts and assignments). Later phases add modules rather than growing these (see [roadmap.md](roadmap.md)).
+Planned modules for v0: `auth` (`POST /auth/login` and `/auth/logout`), `users` (users, roles, activation, and the current user as `/users/me`), and `shifts` (shifts and assignments). Later phases add modules rather than growing these (see [roadmap.md](roadmap.md)).
 
 ### Request lifecycle and transactions
 
@@ -122,16 +122,17 @@ sequenceDiagram
 
 - **Session:** a JWT signed with `SECRET_KEY`, sent in an `httpOnly` cookie so page scripts cannot read it. Passwords are hashed with Argon2.
 - **Current user:** `core` defines a `CurrentUserProvider` protocol; the `users` module implements it, and `app/main.py` wires it in. The user is read from the database on every authenticated request, so deactivating someone or changing their role takes effect at once, not when the token expires.
-- **Roles:** the `Role` enum (`volunteer`, `coordinator`) lives in `core`, since every module uses it to protect endpoints. What each role may do is the permissions table in [AGENTS.md](../AGENTS.md#permissions-v0).
-- **Pending decision:** the proposed REST API ADR sets the cookie attributes (`httpOnly`, `SameSite=Lax`, `Secure` outside local development) and relies on them instead of a CSRF token while the frontend and the API are same-site. Token lifetime and renewal, and what logout does, are still open: a candidate ADR to accept before the v0.2 authentication work starts.
+- **Roles:** the `Role` enum (`volunteer`, `coordinator`) lives in `core`, since every module uses it to protect endpoints. What each role may do is in [permissions.md](permissions.md).
+- **Cookie and CSRF** ([ADR 0006](adr/0006-design-the-http-api-as-resource-oriented-rest.md)): the cookie is `httpOnly`, `SameSite=Lax`, and `Secure` outside local development. There is no CSRF token in v0. Instead, every `POST`, `PATCH`, and `DELETE` (login and logout included) must be sent with `Content-Type: application/json`, or it is rejected with `415` before it reaches a router, and the frontend and the API are served same-site. The cookie attributes alone don't cover CSRF: breaking either of the other two conditions reopens it.
+- **Pending decision:** token lifetime and renewal, and what logout does. This is a candidate ADR to accept before the v0.2 authentication work starts.
 
 ## Dates and time zones
 
 - **Storage:** every instant is stored in UTC, in `timestamptz` columns. Shifts are stored as start and end instants.
 - **The shelter's time zone:** one per deployment, from the `TIMEZONE` setting (an IANA name such as `America/Argentina/Buenos_Aires`; default `UTC`). It is configuration, not per-user data.
 - **Display:** conversion to the shelter's time zone happens at display time, so a shift shows the shelter's local time whatever time zone the viewer's phone is in.
-- **On the wire:** ISO 8601 strings in UTC with an explicit offset, and the frontend reads the shelter's time zone from a read-only `GET /api/v1/settings` resource (both from the proposed REST API ADR).
-- **Pending decision:** where "a day" is computed. A calendar week or month is a range of shelter-local days, so its boundaries must be converted to UTC with the shelter's time zone, which matters around daylight-saving changes. This is the candidate ADR "dates in UTC + shelter time zone", to be accepted before the v0.3 shifts work.
+- **On the wire** ([ADR 0006](adr/0006-design-the-http-api-as-resource-oriented-rest.md)): ISO 8601 strings in UTC with an explicit offset. The frontend reads the shelter's time zone from the read-only `GET /api/v1/settings` resource and loads it before it formats any date.
+- **Pending decision:** where "a day" is computed. A calendar week or month is a range of shelter-local days, so its boundaries must be converted to UTC with the shelter's time zone, which matters around daylight-saving changes. This is a candidate ADR to accept before the v0.3 shifts work.
 
 ## Configuration
 
@@ -152,30 +153,33 @@ Secrets never go in the repo; every new variable is documented in `.env.example`
 *(Planned: v0.1 scaffold, v0.2 onwards.)*
 
 - React + TypeScript (`strict`) + Vite, function components.
-- `src/api/` holds the HTTP client and the API's types; every request is sent with credentials so the session cookie travels with it. When the API changes, these types change in the same pull request.
-- `src/features/<domain>/` mirrors the backend's domains; `src/components/` is the design system; `src/routes/` guards routes by role using `/me`.
-- Styling follows [design.md](design.md): design tokens only, mobile-first, WCAG 2.1 AA. The styling approach (Tailwind fed by the tokens, or CSS Modules) and the UI languages are pending decisions; nothing in the architecture should assume one language.
+- `src/api/` holds the hand-written HTTP client and the API's TypeScript types. Every request is sent with credentials, so the session cookie travels with it. The types are generated with `openapi-typescript` from the OpenAPI document the backend exports (`python -m app.export_openapi`) and committed; CI regenerates them and fails if they don't match the API ([ADR 0006](adr/0006-design-the-http-api-as-resource-oriented-rest.md)).
+- `src/features/<domain>/` mirrors the backend's domains; `src/components/` is the design system; `src/routes/` guards routes by role using `GET /users/me`.
+- Styling follows [design.md](design.md): design tokens only, mobile-first, WCAG 2.1 AA. The styling approach (Tailwind fed by the tokens, or CSS Modules) is a pending decision.
+- UI text ([ADR 0008](adr/0008-internationalize-the-frontend-with-react-i18next.md)): react-i18next with one JSON file per language in `src/locales/` (Catalan by default, Spanish, English). Components never contain UI text, and codes from the API (statuses, error `code`s) are turned into text in the frontend. Dates and numbers are formatted with `Intl` in the active language and the shelter's time zone.
 - `design/figma-make/` is a reference snapshot of the prototype; `frontend/` never imports it.
 
 ## Quality gates
 
-- **CI** (`.github/workflows/ci.yml`) runs on pull requests to `main` and on pushes to `main`. Backend job: `ruff` lint and format check, `import-linter`, and `pytest` against a PostgreSQL 16 service. Repository job: the pre-commit hooks on every file and a `gitleaks` secret scan. Frontend checks join when the frontend exists.
-- **pre-commit** runs the fast checks locally (whitespace and YAML fixers, `ruff`, `gitleaks`) from the versioned `.githooks/pre-commit`; `.githooks/pre-push` blocks pushes to `main` ([ADR 0002](adr/0002-merge-changes-into-main-through-pull-requests.md)).
+- **CI** (`.github/workflows/ci.yml`) runs on pull requests to `main` and on pushes to `main`. Backend job: `ruff` lint and format check, `import-linter`, and `pytest` against a PostgreSQL 16 service. Repository job: the pre-commit hooks on every file, except `ruff-check`, `ruff-format`, and `gitleaks`, which run in their own steps, and a `gitleaks` scan of the git history. Frontend checks join when the frontend exists.
+- **pre-commit** runs the fast checks locally from the versioned `.githooks/pre-commit`: `end-of-file-fixer`, `trailing-whitespace`, `check-yaml`, `check-added-large-files`, `ruff` (check and format), and `gitleaks`; `.githooks/pre-push` blocks pushes to `main` ([ADR 0002](adr/0002-merge-changes-into-main-through-pull-requests.md)).
 
 ## Decisions
 
 Accepted decisions that shape this architecture:
 
+- [ADR 0001](adr/0001-record-architecture-decisions-in-reviewed-pull-requests.md): architecture decisions are recorded as ADRs in reviewed pull requests.
 - [ADR 0002](adr/0002-merge-changes-into-main-through-pull-requests.md): every change reaches `main` through a pull request.
 - [ADR 0003](adr/0003-use-modular-backend.md): one backend split into domain modules, with the rules summarized above.
+- [ADR 0006](adr/0006-design-the-http-api-as-resource-oriented-rest.md): resource-oriented REST, problem-details errors, paginated envelopes, the session cookie and CSRF rules, dates on the wire, and types generated from OpenAPI.
+- [ADR 0007](adr/0007-version-apps-independently-with-release-please.md): the API and the frontend are versioned independently with SemVer, by release-please from Conventional Commits.
+- [ADR 0008](adr/0008-internationalize-the-frontend-with-react-i18next.md): the UI is translated with react-i18next (Catalan, Spanish, English).
 
 Open, and tracked as ADRs (proposed or still to write):
 
 - Production deployment on Google Cloud and how its infrastructure is provisioned (Phase 1).
-- The REST API's design conventions (resources, errors, pagination, DTOs, session cookie and CSRF, dates on the wire): proposed.
-- How the two apps are versioned and released.
 - Session token lifetime, renewal, and logout (before v0.2).
-- Dates in UTC and the shelter's time zone (before v0.3).
+- How calendar day boundaries are computed in the shelter's time zone (before v0.3).
 - The frontend's styling approach (with the design system).
 - Whether to introduce domain events and how background and scheduled work runs (Phase 1 notifications).
 
