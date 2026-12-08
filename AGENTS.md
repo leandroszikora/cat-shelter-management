@@ -70,7 +70,7 @@ To avoid non-git conflicts across parallel sessions:
 |---|---|
 | Backend / API | Python 3.12, FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2 |
 | Database | PostgreSQL 16 |
-| Frontend | React + TypeScript + Vite |
+| Frontend | React + TypeScript + Vite, Tailwind CSS v4 fed by design tokens ([ADR 0011](docs/adr/0011-style-the-frontend-with-tailwind-and-design-tokens.md)) |
 | Local environment | Docker + Docker Compose |
 | Production | Google Cloud (exact target TBD) |
 | Tooling | `uv` (Python deps), `ruff` (lint/format), `pytest`; `npm`, ESLint, Prettier, Vitest |

@@ -35,3 +35,4 @@ Code that depends on a decision is not merged into `main` while its ADR is still
 | [0008](0008-internationalize-the-frontend-with-react-i18next.md) | Internationalize the frontend with react-i18next and per-language JSON files | Accepted |
 | [0009](0009-protect-main-with-a-github-ruleset.md) | Protect main with a GitHub ruleset | Accepted |
 | [0010](0010-require-approval-on-guardrails-with-codeowners.md) | Require approval on guardrails with CODEOWNERS | Accepted |
+| [0011](0011-style-the-frontend-with-tailwind-and-design-tokens.md) | Style the frontend with Tailwind CSS fed by design tokens | Proposed |
