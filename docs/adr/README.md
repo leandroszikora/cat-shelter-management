@@ -32,4 +32,4 @@ Code that depends on a decision is not merged into `main` while its ADR is still
 | [0003](0003-use-modular-backend.md) | Use a modular backend split by domain | Accepted |
 | [0006](0006-design-the-http-api-as-resource-oriented-rest.md) | Design the HTTP API as resource-oriented REST with Pydantic DTOs | Accepted |
 | [0007](0007-version-apps-independently-with-release-please.md) | Version the apps independently with release-please | Accepted |
-| [0008](0008-internationalize-the-frontend-with-react-i18next.md) | Internationalize the frontend with react-i18next and per-language JSON files | Proposed |
+| [0008](0008-internationalize-the-frontend-with-react-i18next.md) | Internationalize the frontend with react-i18next and per-language JSON files | Accepted |
