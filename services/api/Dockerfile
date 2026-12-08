@@ -1,5 +1,5 @@
 # Development image: runs uvicorn with auto-reload. Not meant for production.
-FROM python:3.15-slim
+FROM python:3.12-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.3 /uv /uvx /bin/
 

@@ -25,3 +25,8 @@ updates:
     directory: /services/api
     schedule:
       interval: weekly
+    ignore:
+      # The Python minor version is bumped by hand, together with
+      # `requires-python` in services/api/pyproject.toml.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
