@@ -1,0 +1,96 @@
+{
+  "app": {
+    "assistant": "Assistent del refugi",
+    "workspace": "Espai de treball",
+    "shelterWorkspace": "Espai del refugi",
+    "demoReset": "Demo · Els canvis es perden en recarregar",
+    "brand": "REFUGI DEGATS",
+    "footer": "Assistent del refugi DeGats · Demo sense servidor",
+    "language": "Idioma"
+  },
+  "nav": {
+    "schedule": "Torns",
+    "teamDuties": "Equip i funcions",
+    "myShifts": "Els meus torns"
+  },
+  "calendar": {
+    "title": "Torns del refugi",
+    "description": "Planifica els torns perquè cada gat rebi les cures que necessita.",
+    "weekly": "Torns de la setmana",
+    "previousWeek": "Setmana anterior",
+    "nextWeek": "Setmana següent",
+    "today": "Avui",
+    "view": {
+      "label": "Vista del calendari",
+      "columns": "Setmana en columnes",
+      "adaptive": "Vista adaptable"
+    }
+  },
+  "summary": {
+    "title": "Resum setmanal",
+    "covered": "Torns coberts",
+    "volunteers": "Voluntariat amb torn",
+    "open": "Torns sense cobrir",
+    "coverageRatio": "{{count}}/{{total}}",
+    "number": "{{count, number}}"
+  },
+  "shifts": {
+    "status": {
+      "covered": "Cobert",
+      "uncovered": "Sense cobrir"
+    },
+    "coverage": "Cobertura",
+    "all": "Tots els torns",
+    "extras": "Extres del torn",
+    "socialization": "Socialització",
+    "unassigned": "Sense persones assignades",
+    "period": {
+      "morning": "Matí",
+      "afternoon": "Tarda"
+    },
+    "editor": {
+      "title": "Edita el torn",
+      "start": "Inici",
+      "end": "Fi",
+      "invalidEnd": "L’hora de fi ha de ser posterior a la d’inici.",
+      "catPlaceholder": "Noms dels gats, un per línia",
+      "save": "Desa el torn"
+    },
+    "coverageRequirement_one": "Per cobrir un torn cal {{count}} persona delegada.",
+    "coverageRequirement_other": "Per cobrir un torn calen almenys {{count}} persones, una de les quals ha de ser delegada."
+  },
+  "common": {
+    "cancel": "Cancel·la"
+  },
+  "people": {
+    "delegate": "Delegat/ada",
+    "volunteer": "Voluntari/ària",
+    "roster": "Llista de voluntariat",
+    "description": "Consulta qui forma part de l’equip i què fa cada persona.",
+    "rosterDescription": "Exemples de membres de l’equip i les seves funcions principals.",
+    "duties": {
+      "catCare": "Cura dels gats",
+      "cleaning": "Neteja",
+      "adoptions": "Adopcions",
+      "feeding": "Alimentació"
+    }
+  },
+  "personal": {
+    "description": "Consulta els torns que tens assignats i les funcions de cada franja.",
+    "demoNotice": "Perfil de demostració · Sense iniciar sessió",
+    "profile": "Perfil de demostració",
+    "empty": "No tens cap torn assignat aquesta setmana.",
+    "responsibilities": {
+      "title": "Funcions principals de cada torn",
+      "sample": "Funcions d’exemple, pendents de validar amb el refugi.",
+      "guide": "Guia de responsabilitats (PDF)",
+      "pending": "Document pendent",
+      "refreshFoodWater": "Renovar menjar i aigua",
+      "cleanTrays": "Netejar sorrals",
+      "serveMeal": "Servir el sopar",
+      "checkWaterTrays": "Revisar aigua i sorrals"
+    },
+    "count_one": "{{name}} · {{count}} torn",
+    "count_other": "{{name}} · {{count}} torns"
+  }
+}

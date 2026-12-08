@@ -1,0 +1,96 @@
+{
+  "app": {
+    "assistant": "Asistente del refugio",
+    "workspace": "Espacio de trabajo",
+    "shelterWorkspace": "Espacio del refugio",
+    "demoReset": "Demo · Los cambios se pierden al recargar",
+    "brand": "REFUGIO DEGATS",
+    "footer": "Asistente del refugio DeGats · Demo sin servidor",
+    "language": "Idioma"
+  },
+  "nav": {
+    "schedule": "Turnos",
+    "teamDuties": "Equipo y funciones",
+    "myShifts": "Mis turnos"
+  },
+  "calendar": {
+    "title": "Turnos del refugio",
+    "description": "Planifica los turnos para que cada gato reciba los cuidados que necesita.",
+    "weekly": "Turnos de la semana",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "today": "Hoy",
+    "view": {
+      "label": "Vista del calendario",
+      "columns": "Semana en columnas",
+      "adaptive": "Vista adaptable"
+    }
+  },
+  "summary": {
+    "title": "Resumen semanal",
+    "covered": "Turnos cubiertos",
+    "volunteers": "Voluntarios con turno",
+    "open": "Turnos sin cubrir",
+    "coverageRatio": "{{count}}/{{total}}",
+    "number": "{{count, number}}"
+  },
+  "shifts": {
+    "status": {
+      "covered": "Cubierto",
+      "uncovered": "Sin cubrir"
+    },
+    "coverage": "Cobertura",
+    "all": "Todos los turnos",
+    "extras": "Extras del turno",
+    "socialization": "Socialización",
+    "unassigned": "Sin personas asignadas",
+    "period": {
+      "morning": "Mañana",
+      "afternoon": "Tarde"
+    },
+    "editor": {
+      "title": "Editar turno",
+      "start": "Inicio",
+      "end": "Fin",
+      "invalidEnd": "La hora de fin debe ser posterior a la de inicio.",
+      "catPlaceholder": "Nombres de gatos, uno por línea",
+      "save": "Guardar turno"
+    },
+    "coverageRequirement_one": "Para cubrir un turno hace falta {{count}} persona delegada.",
+    "coverageRequirement_other": "Para cubrir un turno hacen falta {{count}} personas como mínimo, una de ellas delegada."
+  },
+  "common": {
+    "cancel": "Cancelar"
+  },
+  "people": {
+    "delegate": "Delegado/a",
+    "volunteer": "Voluntario/a",
+    "roster": "Lista de voluntariado",
+    "description": "Consulta quién forma parte del equipo y qué hace cada persona.",
+    "rosterDescription": "Ejemplos de miembros del equipo y sus funciones principales.",
+    "duties": {
+      "catCare": "Cuidado de gatos",
+      "cleaning": "Limpieza",
+      "adoptions": "Adopciones",
+      "feeding": "Alimentación"
+    }
+  },
+  "personal": {
+    "description": "Consulta tus turnos asignados y las funciones de cada franja.",
+    "demoNotice": "Perfil de demostración · Sin iniciar sesión",
+    "profile": "Perfil de demostración",
+    "empty": "No tienes turnos asignados esta semana.",
+    "responsibilities": {
+      "title": "Funciones principales de cada turno",
+      "sample": "Funciones de ejemplo, pendientes de validar con el refugio.",
+      "guide": "Guía de responsabilidades (PDF)",
+      "pending": "Documento pendiente",
+      "refreshFoodWater": "Renovar comida y agua",
+      "cleanTrays": "Limpiar areneros",
+      "serveMeal": "Servir la cena",
+      "checkWaterTrays": "Revisar agua y areneros"
+    },
+    "count_one": "{{name}} · {{count}} turno",
+    "count_other": "{{name}} · {{count}} turnos"
+  }
+}

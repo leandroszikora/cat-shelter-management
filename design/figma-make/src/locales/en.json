@@ -1,0 +1,96 @@
+{
+  "app": {
+    "assistant": "Shelter assistant",
+    "workspace": "Workspace",
+    "shelterWorkspace": "Shelter workspace",
+    "demoReset": "Demo · Changes reset on reload",
+    "brand": "DEGATS SHELTER",
+    "footer": "DeGats Shelter Assistant · Frontend demo",
+    "language": "Language"
+  },
+  "nav": {
+    "schedule": "Schedule",
+    "teamDuties": "Team & duties",
+    "myShifts": "My shifts"
+  },
+  "calendar": {
+    "title": "Shelter schedule",
+    "description": "Plan shifts and make sure every cat gets the care they need.",
+    "weekly": "Weekly schedule",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "view": {
+      "label": "Calendar view",
+      "columns": "Week in columns",
+      "adaptive": "Adaptive view"
+    }
+  },
+  "summary": {
+    "title": "Weekly overview",
+    "covered": "Covered shifts",
+    "volunteers": "Volunteers on duty",
+    "open": "Open shifts",
+    "coverageRatio": "{{count}}/{{total}}",
+    "number": "{{count, number}}"
+  },
+  "shifts": {
+    "status": {
+      "covered": "Covered",
+      "uncovered": "Needs coverage"
+    },
+    "coverage": "Coverage",
+    "all": "All shifts",
+    "extras": "Shift extras",
+    "socialization": "Socialization",
+    "unassigned": "No one assigned",
+    "period": {
+      "morning": "Morning",
+      "afternoon": "Afternoon"
+    },
+    "editor": {
+      "title": "Edit shift",
+      "start": "Start",
+      "end": "End",
+      "invalidEnd": "End must be after start.",
+      "catPlaceholder": "Cat names, one per line",
+      "save": "Save shift"
+    },
+    "coverageRequirement_one": "Coverage requires {{count}} person, who must be a delegate.",
+    "coverageRequirement_other": "Coverage requires {{count}} people, including a delegate."
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "people": {
+    "delegate": "Delegate",
+    "volunteer": "Volunteer",
+    "roster": "Volunteer roster",
+    "description": "See who’s on the team and what each person helps with.",
+    "rosterDescription": "Sample team members and their primary duties.",
+    "duties": {
+      "catCare": "Cat Care",
+      "cleaning": "Cleaning",
+      "adoptions": "Adoptions",
+      "feeding": "Feeding"
+    }
+  },
+  "personal": {
+    "description": "Your assigned shifts and shift responsibilities.",
+    "demoNotice": "Demo profile · No sign-in required",
+    "profile": "Demo profile",
+    "empty": "No assigned shifts this week.",
+    "responsibilities": {
+      "title": "Main shift responsibilities",
+      "sample": "Sample responsibilities",
+      "guide": "Responsibilities guide (PDF)",
+      "pending": "Pending document",
+      "refreshFoodWater": "Refresh food and water",
+      "cleanTrays": "Clean litter trays",
+      "serveMeal": "Serve evening meal",
+      "checkWaterTrays": "Check water and litter trays"
+    },
+    "count_one": "{{name}} · {{count}} shift",
+    "count_other": "{{name}} · {{count}} shifts"
+  }
+}
