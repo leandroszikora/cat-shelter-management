@@ -8,9 +8,9 @@ Proposed
 
 ## Context
 
-- Two engineers and their coding agents build and operate the application together. Local development runs on Docker Compose, and production will run on Google Cloud (`AGENTS.md`, `docs/roadmap.md`).
-- The target Google Cloud project has not been created yet, so infrastructure definitions must be authored, linted, validated, and unit-tested locally and in CI before live cloud credentials exist.
-- We need two isolated cloud environments (`staging` and `prod`) that stay structurally identical so configuration drift does not cause deployment surprises.
+- Two engineers and their coding agents build and operate the application together across three environments: `local` (run via Docker Compose for day-to-day development and verification), `staging` on Google Cloud, and `prod` on Google Cloud (`AGENTS.md`, `docs/roadmap.md`).
+- The target Google Cloud project has not been created yet, so cloud infrastructure definitions must be authored, linted, validated, and unit-tested locally and in CI before live cloud credentials exist.
+- For version `v0`, the application will only be deployed to `staging` (alongside `local` on Docker Compose); `prod` will not be provisioned until after `v0`, though both cloud environments (`staging` and `prod`) should share the same structure so configuration drift does not cause surprises when `prod` goes live.
 - Provisioning and deployments will run from GitHub Actions. Storing long-lived Google Cloud service account JSON keys in GitHub secrets creates a credential-rotation burden and a leak risk.
 
 Options considered:
@@ -22,15 +22,16 @@ Options considered:
 
 ## Decision
 
-We will define and manage all Google Cloud infrastructure as code with Terraform (`>= 1.7`) under `infra/`, structured into reusable modules (`infra/modules/`) and per-environment roots (`infra/envs/staging`, `infra/envs/prod`).
+We will define and manage all Google Cloud infrastructure as code with Terraform (`>= 1.7`) under `infra/`, structured into reusable modules (`infra/modules/`) and per-environment roots (`infra/envs/staging`, `infra/envs/prod`), while keeping `local` as our Docker Compose environment outside Terraform.
 
-- Until the Google Cloud account is provisioned, environment roots use a local backend (gitignored) so formatting, `tflint`, `terraform validate`, and `terraform test` with mocked providers run locally and in GitHub Actions without cloud credentials.
+- During `v0`, only `staging` will be deployed on Google Cloud (in addition to `local` via Docker Compose); `infra/envs/prod` is defined and validated in the repository from the start so it stays in lockstep with `staging`, and will be provisioned once the project is ready for production release.
+- Until the Google Cloud account is provisioned, cloud environment roots use a local backend (gitignored) so formatting, `tflint`, `terraform validate`, and `terraform test` with mocked providers run locally and in GitHub Actions without cloud credentials.
 - Once the Google Cloud project exists, a small `infra/bootstrap/` configuration creates the versioned GCS state bucket and GitHub Actions Workload Identity Federation (OIDC) pool/provider, and both environment roots store remote `.tfstate` in GCS with object versioning and native state locking.
 - Every pull request touching `infra/` runs `terraform fmt -check`, `tflint`, `terraform validate`, `terraform test`, and (once GCP is connected) `terraform plan`; `terraform apply` runs from CI/CD after merge to `main` using short-lived OIDC tokens instead of static service account keys.
 
 ## Consequences
 
-- Infrastructure changes go through the same pull-request review and automated checks (`terraform fmt`, `tflint`, `terraform validate`, `terraform test`) as application code, and both `staging` and `prod` instantiate the same modules.
+- Cloud infrastructure changes go through the same pull-request review and automated checks (`terraform fmt`, `tflint`, `terraform validate`, `terraform test`) as application code. Both `staging` and `prod` instantiate the same modules, even while only `staging` is deployed during `v0` (avoiding fixed cloud costs in `prod` until needed), and `local` stays lightweight on Docker Compose without requiring Terraform or GCP credentials for daily work.
 - Keyless authentication with Workload Identity Federation eliminates static `service-account*.json` secrets in GitHub Actions.
 - Chicken-and-egg bootstrap step: the GCS state bucket and initial project APIs/WIF pool must be bootstrapped once by an administrator with local `gcloud auth application-default login` before CI can take over remote state and automated applies.
 - State sensitivity: Terraform state files can contain sensitive metadata (such as connection metadata or generated passwords if any are managed in Terraform), so GCS state buckets must enforce uniform bucket-level access, public-access prevention, versioning, and least-privilege IAM.
