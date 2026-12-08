@@ -101,9 +101,9 @@ Entries that depend on an open question below stay **Exploring** until it's clos
 - Three tabs: Shifts, Team and duties, My shifts.
 - Dropdowns keep the arrow away from the edge.
 
-**Languages** · Exploring
+**Languages** · Decided (2026-12-08)
 - Catalan is the default UI language; the language selector order is **Català → Castellano → English**.
-- Proposed in ADR 0008; becomes Decided once that ADR is accepted.
+- How texts, language detection, and translation reviews work: [ADR 0008](adr/0008-internationalize-the-frontend-with-react-i18next.md).
 
 **Shifts: weekly summary** · Decided
 - Coverage as a ratio (e.g. **9/14** covered), the dates of the selected week, the number of people assigned, and the uncovered shifts.
@@ -139,15 +139,15 @@ Entries that depend on an open question below stay **Exploring** until it's clos
 
 These decisions touch things outside the design and need to be agreed with the team (and recorded in `AGENTS.md`, the data model, or an ADR) before implementation.
 
-**Agreed (2026-12-08)** · to be recorded in `docs/roadmap.md` (v0.3 shifts model) and in the `AGENTS.md` permissions table:
+**Agreed (2026-12-08)** · to be recorded in `docs/roadmap.md` (v0.3 shifts model) and in [`docs/permissions.md`](permissions.md):
 
 - **Delegates:** an attribute of the volunteer (`is_delegate`), not a third role. Delegates have the same permissions as a `volunteer`; they count for coverage and show the 🔑. Coordinators set it. If delegates ever need their own permissions, it becomes a role, with a migration and an ADR.
 - **Coverage vs. capacity:** both, per shift. `capacity` is the maximum and blocks sign-ups when the shift is full; `min_volunteers` is the minimum (default 2). A shift is covered when it has at least `min_volunteers` people and at least one delegate.
 - **Fixed slots vs. free times:** slot templates plus per-shift times. The shelter configures recurring slots (morning 10:00–12:30, afternoon 18:00–20:30, editable) and the coordinator generates the week from them. Each shift stores its own start and end.
+- **Languages:** decided in [ADR 0008](adr/0008-internationalize-the-frontend-with-react-i18next.md) (accepted 2026-12-08): Catalan by default, with Spanish and English.
 
 **Still open:**
 
-- **Languages:** Catalan by default, with Spanish and English, is proposed in ADR 0008. Until it's accepted, `AGENTS.md` still says the UI languages are undecided.
 - **Socialization:** free text, or a selection among the shelter's cats. A selection depends on cat records, which are Phase 2.
 - **Extra tasks:** free text, or a selection from a predefined list of tasks.
 - **Main duty:** where it's stored and who sets it; to be decided later.
