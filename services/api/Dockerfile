@@ -19,4 +19,8 @@ COPY . .
 
 EXPOSE 8000
 
+# Runs the migrations, then the CMD. Outside /app, so the bind mount does not hide it.
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["docker-entrypoint.sh"]
+
 CMD ["uv", "run", "uvicorn", "app.main:create_app", "--factory", "--reload", "--host", "0.0.0.0", "--port", "8000"]

@@ -29,12 +29,8 @@ services:
       retries: 30
 
   api:
+    # The image's entrypoint runs `alembic upgrade head`, then uvicorn with reload.
     build: ./services/api
-    # Brings the database up to date, then starts the image's command (uvicorn with reload).
-    # A failed migration stops the container instead of serving an outdated schema.
-    command: >-
-      sh -c "uv run alembic upgrade head
-      && exec uv run uvicorn app.main:create_app --factory --reload --host 0.0.0.0 --port 8000"
     # Retry a few times if it exits with an error (e.g. the database restarted under it).
     restart: on-failure:3
     env_file: .env
