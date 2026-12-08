@@ -24,7 +24,7 @@ Naming mirrors the Figma variable path, lowercase with dashes (`color/primary/50
 
 | Group | Prefix | Examples |
 |---|---|---|
-| Color | `--color-` | `--color-primary-500`, `--color-surface`, `--color-text-muted`, `--color-danger` |
+| Color | `--color-` | `--color-primary-500`, `--color-surface`, `--color-muted`, `--color-danger` |
 | Typography | `--font-`, `--text-`, `--leading-` | `--font-body`, `--text-sm`, `--leading-tight` |
 | Spacing | `--spacing-` | `--spacing-1` … `--spacing-8` |
 | Radius | `--radius-` | `--radius-sm`, `--radius-full` |
@@ -33,7 +33,9 @@ Naming mirrors the Figma variable path, lowercase with dashes (`color/primary/50
 
 Semantic tokens (`--color-surface`, `--color-danger`) reference palette tokens (`--color-neutral-50`, `--color-red-600`); components should prefer semantic tokens. Dark mode, if added, only redefines semantic tokens.
 
-Tailwind's default colors and fonts are reset, so only our tokens exist; spacing, type sizes, radii, and shadows use Tailwind's default scale until the design defines its own. The concrete values are still pending.
+A color name never contains a `text-`, `bg-`, or `border-` segment, because Tailwind already prefixes it with one: `--color-text-muted` would give the class `text-text-muted`, so name it `--color-muted`.
+
+Tailwind's default colors and fonts are reset, so only our tokens exist (`white` and `black` included: define them as `--color-white` and `--color-black` when needed); spacing, type sizes, radii, and shadows use Tailwind's default scale until the design defines its own. The concrete values are still pending.
 
 ## Components
 
