@@ -32,7 +32,7 @@ There is no public sign-up: coordinators create users. Authorization is **always
 - **Every change reaches `main` through a pull request** ([ADR 0002](docs/adr/0002-merge-changes-into-main-through-pull-requests.md)). Nobody pushes to `main`, not even small fixes.
   - Small PRs, small and frequent commits; every commit leaves the repo working (lint and tests green).
   - Code PRs: the author merges once lint and tests are green; a review from the other person is welcome but not required.
-  - **Guardrail PRs need the other person's approval:** any PR touching `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/settings.json`, `.githooks/`, `.github/` (CI workflows, Dependabot), `.pre-commit-config.yaml`, `docs/adr/`, or Alembic migrations. CI is what makes "the author merges once lint and tests are green" meaningful, so loosening it needs the other person's approval. ADR PRs too (next point). If a conflict with `main` is resolved after approval, the PR needs a new approval before it is merged.
+  - **Guardrail PRs need the other person's approval:** any PR touching `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/settings.json`, `.githooks/`, `.github/` (CI workflows, Dependabot), `.pre-commit-config.yaml`, `docs/adr/`, `infra/`, or Alembic migrations. CI is what makes "the author merges once lint and tests are green" meaningful, so loosening it needs the other person's approval. ADR PRs too (next point). If a conflict with `main` is resolved after approval, the PR needs a new approval before it is merged.
   - Merge with **rebase and merge** (linear history, individual commits kept).
   - Never `push --force` to `main`; `--force-with-lease` on your own branch is fine.
   - If a task touches many layers or will take more than a day, let the other person know.
@@ -86,6 +86,7 @@ To avoid non-git conflicts across parallel sessions:
 | Frontend | React + TypeScript + Vite |
 | Local environment | Docker + Docker Compose |
 | Production | Google Cloud (exact target TBD) |
+| Infrastructure as Code | Terraform (`~> 1.17.0`), `tflint` |
 | Tooling | `uv` (Python deps), `ruff` (lint/format), `pytest`; `npm`, ESLint, Prettier, Vitest |
 
 The stack will evolve: when something changes, record it here and, if it's a significant decision, in an ADR (`docs/adr/`, Nygard template, `.agents/skills/adr` skill).
@@ -124,7 +125,7 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 │       ├── features/    # one folder per domain: auth, shifts, users, ...
 │       ├── components/  # reusable UI components (design system)
 │       └── routes/
-└── infra/               # GCP deployment (later)
+└── infra/               # Terraform modules, bootstrap, and GCP environments (staging/prod)
 ```
 
 > `services/`, `frontend/`, and `infra/` are created by the v0.1 tasks.
