@@ -163,7 +163,7 @@ Secrets never go in the repo; every new variable is documented in `.env.example`
 
 - **CI** (`.github/workflows/ci.yml`) runs on pull requests to `main` and on pushes to `main`. Backend job: `ruff` lint and format check, `import-linter`, and `pytest` against a PostgreSQL 16 service. Repository job: the pre-commit hooks on every file, except `ruff-check`, `ruff-format`, and `gitleaks`, which run in their own steps, and a `gitleaks` scan of the git history. Frontend checks join when the frontend exists.
 - **pre-commit** runs the fast checks locally from the versioned `.githooks/pre-commit`: `end-of-file-fixer`, `trailing-whitespace`, `check-yaml`, `check-added-large-files`, `ruff` (check and format), and `gitleaks`; `.githooks/pre-push` blocks pushes to `main` ([ADR 0002](adr/0002-merge-changes-into-main-through-pull-requests.md)).
-- **GitHub ruleset** on `main` requires a pull request and the `Backend` and `Repository checks` jobs to pass, allows only rebase merges, and blocks force pushes and deletion ([ADR 0009](adr/0009-protect-main-with-a-github-ruleset.md)).
+- **GitHub ruleset** on `main` requires a pull request and the `Backend` and `Repository checks` jobs to pass, allows only rebase merges, and blocks force pushes and deletion ([ADR 0009](adr/0009-protect-main-with-a-github-ruleset.md)). PRs that touch a guardrail path also need a review from a code owner in `.github/CODEOWNERS` ([ADR 0010](adr/0010-require-approval-on-guardrails-with-codeowners.md)).
 
 ## Decisions
 

@@ -1,0 +1,14 @@
+# Guardrail paths: a PR that touches any of them needs an approving review
+# from a code owner other than its author (the "Protect main" ruleset requires
+# code owner review). Keep this list in step with "Guardrail PRs" in AGENTS.md.
+# See docs/adr/0010-require-approval-on-guardrails-with-codeowners.md.
+
+/AGENTS.md                  @leandroszikora @carlasoutocarazo
+/CLAUDE.md                  @leandroszikora @carlasoutocarazo
+/.agents/skills/            @leandroszikora @carlasoutocarazo
+/.claude/settings.json      @leandroszikora @carlasoutocarazo
+/.githooks/                 @leandroszikora @carlasoutocarazo
+/.github/                   @leandroszikora @carlasoutocarazo
+/.pre-commit-config.yaml    @leandroszikora @carlasoutocarazo
+/docs/adr/                  @leandroszikora @carlasoutocarazo
+/services/api/migrations/   @leandroszikora @carlasoutocarazo
