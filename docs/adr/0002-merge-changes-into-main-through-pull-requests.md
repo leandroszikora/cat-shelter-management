@@ -4,7 +4,7 @@ Date: 2026-12-07
 
 ## Status
 
-Accepted
+Superseded by [0009](0009-protect-main-with-a-github-ruleset.md)
 
 ## Context
 
