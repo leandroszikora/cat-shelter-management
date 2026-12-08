@@ -62,6 +62,8 @@ We will internationalize the frontend with **react-i18next**, with the UI texts 
 
 Changing the language in the selector re-renders the UI at once, saves the choice in the browser, and, if the user is logged in, saves it in their profile.
 
+This order is implemented as **our own small function**, with a test for each step, instead of the `i18next-browser-languagedetector` plugin: the plugin can't read the language from our profile API, so we would write that step anyway, and the browser and device steps are a few lines.
+
 **Adding and checking texts**
 
 - A new text is added to the **three** files in the same PR as the screen that uses it. A first draft may be machine- or agent-written, but a person who speaks the language reviews it, Catalan above all, before it is merged.
@@ -72,7 +74,7 @@ Changing the language in the selector re-renders the UI at once, saves the choic
 
 - Adding a screen means adding its keys to three files, which is slower than writing text inline, and the test makes it mandatory. A translation reviewer is needed for each language; if nobody on the team can review one, its texts may be lower quality until someone does.
 - Changing or fixing a text is a one-line JSON change, without touching components. Adding a language later is a new JSON file plus an entry in the selector.
-- Two new frontend dependencies (`i18next`, `react-i18next`), plus `i18next-browser-languagedetector` if it fits the order above; otherwise the detection is a small function of our own.
+- Two new frontend dependencies: `i18next` (the translation engine) and `react-i18next` (its React bindings). Language detection is our own code, so it has to be maintained and tested by us.
 - The UI works offline and costs nothing per use; no UI text is sent to a third party.
 - Many people in Catalonia have their phones in Spanish, so on their first visit they will see Spanish (step 3). Once they choose Catalan it is saved and doesn't happen again. Removing step 3 would make Catalan the first language for everyone, at the cost of non-Catalan speakers changing it by hand.
 - The users model needs a nullable `preferred_language` (`ca` | `es` | `en`), returned by `GET /users/me` and editable with `PATCH /users/me`. That belongs to the users model and API tasks; until it exists, steps 2–4 apply.
