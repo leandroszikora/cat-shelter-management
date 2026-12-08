@@ -32,11 +32,12 @@ There is no public sign-up: coordinators create users. Authorization is **always
 - **Every change reaches `main` through a pull request** ([ADR 0002](docs/adr/0002-merge-changes-into-main-through-pull-requests.md)). Nobody pushes to `main`, not even small fixes.
   - Small PRs, small and frequent commits; every commit leaves the repo working (lint and tests green).
   - Code PRs: the author merges once lint and tests are green; a review from the other person is welcome but not required.
-  - **Guardrail PRs need the other person's approval:** any PR touching `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/settings.json`, `.githooks/`, `docs/adr/`, or Alembic migrations. ADR PRs too (next point). If a conflict with `main` is resolved after approval, the PR needs a new approval before it is merged.
+  - **Guardrail PRs need the other person's approval:** any PR touching `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/settings.json`, `.githooks/`, `.github/` (CI workflows, Dependabot), `.pre-commit-config.yaml`, `docs/adr/`, or Alembic migrations. CI is what makes "the author merges once lint and tests are green" meaningful, so loosening it needs the other person's approval. ADR PRs too (next point). If a conflict with `main` is resolved after approval, the PR needs a new approval before it is merged.
   - Merge with **rebase and merge** (linear history, individual commits kept).
   - Never `push --force` to `main`; `--force-with-lease` on your own branch is fine.
   - If a task touches many layers or will take more than a day, let the other person know.
 - **ADRs** go through their own pull request, which the other person (and their agent) must approve before it is merged; the `Accepted` status is its last commit. Workflow: [docs/adr/README.md](docs/adr/README.md#workflow).
+- **Local checks:** `.githooks/pre-commit` runs the hooks in `.pre-commit-config.yaml` (ruff, whitespace, YAML, large files, gitleaks) on staged files. Don't run `pre-commit install`: it refuses to work while `core.hooksPath` is set. CI runs the same checks on every PR.
 - **Enforcement (for now, local only):** GitHub branch protection needs a paid plan for private repos, so a versioned `pre-push` hook rejects pushes to `main`, and `.claude/settings.json` denies those pushes to Claude Code. Enable the hook once per clone: `git config core.hooksPath .githooks` (a person runs it: agents are denied changing `core.hooksPath`). Don't bypass it (`--no-verify`). The deny rules only cover the obvious forms; the hook is the real barrier.
 
 ### Parallel sessions (`git worktrees`)
@@ -147,7 +148,7 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 > Filled in as phase v0.1 is implemented. Keep this section up to date.
 
 ```bash
-git config core.hooksPath .githooks   # first time only: blocks pushes to main
+git config core.hooksPath .githooks   # first time only: blocks pushes to main and runs pre-commit on each commit (needs uv)
 cp .env.example .env            # first time only
 docker compose up --build       # starts db + api + frontend
 docker compose exec api uv run pytest
