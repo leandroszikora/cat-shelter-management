@@ -173,13 +173,15 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
   - Pydantic DTOs (`<Resource>Create` / `Update` / `Read`) on every request and response, `snake_case` fields, never ORM objects.
   - Errors are RFC 9457 problem details with a stable `code`; the frontend shows messages by `code`, never the `detail` text.
   - Collections return `{"items", "total", "limit", "offset"}`.
-  - Frontend types are generated from the OpenAPI document with `openapi-typescript`; CI fails if they are stale.
-- **SOLID, applied concretely:**
-  - *Single responsibility:* routers only translate HTTP (parse, call the service, map the result or error to a status code); services hold the business rules; persistence details stay out of routers.
-  - *Open/closed:* add behavior by adding code (a new module, a new strategy) rather than by growing `if` chains in existing code.
-  - *Liskov:* subtypes and implementations of an interface must be usable wherever the interface is expected, without special cases.
-  - *Interface segregation:* small, focused service functions and DTOs; no "god" schemas shared by every endpoint.
-  - *Dependency inversion:* services receive what they depend on (database session, clock, settings, other services) through FastAPI `Depends` or arguments, never by importing globals, so tests can replace them.
+  - Session cookie is `httpOnly`, `SameSite=Lax`, `Secure` outside local; state-changing requests must be `application/json` (else `415`); CORS uses an explicit origin list.
+  - Times are UTC in the API; the frontend displays them in the shelter's time zone from `GET /settings`.
+  - Frontend types are generated with `openapi-typescript` from the `openapi.json` that `python -m app.export_openapi` writes; CI fails if they are stale.
+- **Responsibilities and dependencies** (SOLID, applied to our layout; [ADR 0003](docs/adr/0003-use-modular-backend.md)):
+  - Routers only translate HTTP: parse the request, call the service, map the result or the error to a status code.
+  - Services hold the business rules and never run queries or touch the session directly.
+  - Repositories are the only place that queries the database.
+  - Every layer receives what it depends on (repositories, other services, settings, a clock) through FastAPI `Depends` or arguments, never by importing globals, so tests can replace it.
+  - Add behavior by adding code (a new module, a new strategy) rather than by growing `if` chains in existing code.
 - **Design patterns:** use a pattern when it solves a problem the code has now, not one it might have. When you see one that fits, propose it before introducing it: name the pattern, the problem it solves here, and what it costs. Patterns already in play: dependency injection (`Depends`), DTOs, repository per module, and a session per request as the unit of work ([ADR 0003](docs/adr/0003-use-modular-backend.md)).
 
 ## Rules for agents
