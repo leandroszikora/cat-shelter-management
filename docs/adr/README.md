@@ -31,4 +31,4 @@ Code that depends on a decision is not merged into `main` while its ADR is still
 | [0002](0002-merge-changes-into-main-through-pull-requests.md) | Merge changes into main through pull requests | Accepted |
 | [0003](0003-use-modular-backend.md) | Use a modular backend split by domain | Accepted |
 | [0006](0006-design-the-http-api-as-resource-oriented-rest.md) | Design the HTTP API as resource-oriented REST with Pydantic DTOs | Accepted |
-| [0007](0007-version-apps-independently-with-release-please.md) | Version the apps independently with release-please | Proposed |
+| [0007](0007-version-apps-independently-with-release-please.md) | Version the apps independently with release-please | Accepted |
