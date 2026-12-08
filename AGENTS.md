@@ -62,7 +62,7 @@ To avoid non-git conflicts across parallel sessions:
 
 - **Disjoint scope:** don't assign two parallel sessions to edit the same module or shared root files (`AGENTS.md`, `docker-compose.yml`, `pyproject.toml`, `package.json`) at the same time.
 - **Alembic migrations:** only **one** session at a time may generate migrations, so we don't end up with parallel Alembic heads.
-- **Docker Compose & ports:** Compose derives the project name from the folder, so each worktree already gets its own containers and volumes. That also means **each worktree starts with an empty database** (run migrations and seeds there). What collides are the host ports: run `docker compose up` in only one worktree at a time until the host ports (`API_PORT`, `FRONTEND_PORT`, `DB_PORT`) are parameterized in `.env` (a v0.1 task, see [docs/roadmap.md](docs/roadmap.md)).
+- **Docker Compose & ports:** Compose derives the project name from the folder, so each worktree already gets its own containers and volumes. That also means **each worktree starts with an empty database** (run migrations and seeds there). What collides are the host ports: to run several worktrees at once, give each one its own `API_PORT`, `FRONTEND_PORT`, and `DB_PORT` in its `.env` (and the matching port in `CORS_ORIGINS`).
 
 ## Stack
 
@@ -140,9 +140,11 @@ The big picture (components, request lifecycle, auth flow, dates and time zones)
 ```bash
 git config core.hooksPath .githooks   # first time only: blocks pushes to main and runs pre-commit on each commit (needs uv)
 cp .env.example .env            # first time only
-docker compose up --build       # starts db + api + frontend
+docker compose up --build       # starts db + api (frontend once it exists); ports from .env
+docker compose down             # stops it; add -v to also delete the database volume
 docker compose exec api uv run pytest   # needs Postgres: uses TEST_DATABASE_URL, or DATABASE_URL's server + "<db>_test"
-docker compose exec api uv run ruff check . && uv run ruff format --check .
+docker compose exec api uv run ruff check .
+docker compose exec api uv run ruff format --check .
 docker compose exec api uv run alembic upgrade head
 docker compose exec api uv run alembic revision --autogenerate -m "<message>"   # review the generated file before committing
 docker compose exec api uv run alembic check   # fails if a model changed without a migration (also a test)
