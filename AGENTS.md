@@ -139,11 +139,14 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 git config core.hooksPath .githooks   # first time only: blocks pushes to main and runs pre-commit on each commit (needs uv)
 cp .env.example .env            # first time only
 docker compose up --build       # starts db + api + frontend
-docker compose exec api uv run pytest
+docker compose exec api uv run pytest   # needs Postgres: uses TEST_DATABASE_URL, or DATABASE_URL's server + "<db>_test"
 docker compose exec api uv run ruff check . && uv run ruff format --check .
 docker compose exec api uv run alembic upgrade head
-docker compose exec api uv run alembic revision --autogenerate -m "<message>"
+docker compose exec api uv run alembic revision --autogenerate -m "<message>"   # review the generated file before committing
+docker compose exec api uv run alembic check   # fails if a model changed without a migration (also a test)
 ```
+
+Without Docker, run the same commands from `services/api` with `uv run ...`, pointing `DATABASE_URL` (and `TEST_DATABASE_URL` for the tests) at a reachable Postgres. The tests drop and recreate the test database's schema, so they refuse any database whose name doesn't end in `_test`.
 
 ## Conventions
 
@@ -152,7 +155,7 @@ docker compose exec api uv run alembic revision --autogenerate -m "<message>"
 - **Versioning and releases** ([ADR 0007](docs/adr/0007-version-apps-independently-with-release-please.md)): the API and the frontend are versioned independently with SemVer, tagged `api-vX.Y.Z` and `frontend-vX.Y.Z`. release-please computes every bump from the commits, routing each commit to an app by the paths it touches, and keeps one release PR per app; merging it tags the release. Never edit a version or a `CHANGELOG.md` by hand. The only override is a `Release-As: X.Y.Z` footer on a commit that touches that app's folder (e.g. for `1.0.0`).
 - **Python:** type hints everywhere, `ruff` as linter and formatter, `pytest` tests in `tests/` next to each module.
 - **TypeScript:** `strict: true`, function components, ESLint + Prettier.
-- **Database:** every schema change goes through an Alembic migration; never edit a migration that has already been pushed to `main`.
+- **Database:** every schema change goes through an Alembic migration; never edit a migration that has already been pushed to `main`. Repositories get the request's session through `app.core.db.DbSession` (never `Depends(get_db)` directly: the alias sets the scope that commits before the response is sent). Models inherit from `app.core.db.Base` and live in `app/modules/<domain>/models.py`, where `migrations/env.py` finds them.
 - **Secrets:** never in the repo. New variables are documented in `.env.example`.
 - **No personal names:** team members are referred to by role, never by name, in everything committed or posted to GitHub (rule 10 below).
 - **Design:** the visual design lives in a private Figma file. Never commit Figma links. Implement designs with the `figma-to-code` skill and follow [docs/design.md](docs/design.md): components use design tokens only, no hardcoded colors or sizes. The Figma Make prototype's code is synced into `design/figma-make/` with the same skill; it is a reference that `frontend/` never imports.
