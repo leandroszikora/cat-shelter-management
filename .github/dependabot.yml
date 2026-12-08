@@ -1,0 +1,27 @@
+# Keeps pinned versions current: GitHub Actions (pinned by SHA in the workflows),
+# the API's Python dependencies, and its Docker base images.
+# Not covered: the gitleaks image in ci.yml (pinned by digest) and the pre-commit
+# hook revisions. Update those by hand, together, with
+# `uvx pre-commit autoupdate --freeze`.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /services/api
+    schedule:
+      interval: weekly
+    groups:
+      api-dev:
+        dependency-type: development
+
+  - package-ecosystem: docker
+    directory: /services/api
+    schedule:
+      interval: weekly
