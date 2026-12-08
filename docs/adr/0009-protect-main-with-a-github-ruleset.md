@@ -4,7 +4,7 @@ Date: 2026-12-08
 
 ## Status
 
-Proposed
+Accepted
 
 Supersedes [0002](0002-merge-changes-into-main-through-pull-requests.md)
 

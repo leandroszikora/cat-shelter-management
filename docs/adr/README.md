@@ -28,9 +28,9 @@ Code that depends on a decision is not merged into `main` while its ADR is still
 | No. | Decision | Status |
 |---|---|---|
 | [0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md) | Record architecture decisions in reviewed pull requests | Accepted |
-| [0002](0002-merge-changes-into-main-through-pull-requests.md) | Merge changes into main through pull requests | Accepted |
+| [0002](0002-merge-changes-into-main-through-pull-requests.md) | Merge changes into main through pull requests | Superseded by [0009](0009-protect-main-with-a-github-ruleset.md) |
 | [0003](0003-use-modular-backend.md) | Use a modular backend split by domain | Accepted |
 | [0006](0006-design-the-http-api-as-resource-oriented-rest.md) | Design the HTTP API as resource-oriented REST with Pydantic DTOs | Accepted |
 | [0007](0007-version-apps-independently-with-release-please.md) | Version the apps independently with release-please | Accepted |
 | [0008](0008-internationalize-the-frontend-with-react-i18next.md) | Internationalize the frontend with react-i18next and per-language JSON files | Accepted |
-| [0009](0009-protect-main-with-a-github-ruleset.md) | Protect main with a GitHub ruleset | Proposed |
+| [0009](0009-protect-main-with-a-github-ruleset.md) | Protect main with a GitHub ruleset | Accepted |
