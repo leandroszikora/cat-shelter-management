@@ -63,9 +63,9 @@ Don't copy the prototype's files into `frontend/` wholesale, and don't add its d
 
 ## Writing frontend code
 
-Write in the project's own stack and structure, not the literal Figma/MCP output: TypeScript, function components, the agreed styling approach, screens in `src/features/<domain>/`.
+Write in the project's own stack and structure, not the literal Figma/MCP output: TypeScript, function components, Tailwind classes generated from our tokens (ADR 0011), screens in `src/features/<domain>/`.
 
-- No hardcoded values, no absolute positioning copied from Figma: use flex/grid.
+- No hardcoded values or Tailwind arbitrary values (`bg-[#…]`, `p-[13px]`), no absolute positioning copied from Figma: use flex/grid. A value the theme doesn't have becomes a token in `tokens.css` first.
 - Mobile-first: build the phone layout first, then larger breakpoints if the design has them.
 - Accessible: semantic elements, labels, focus states, AA contrast.
 - No UI text in images or inside components: every text is a key in `frontend/src/locales/{ca,es,en}.json` used with `t("key")` (ADR 0008). Add new keys to the three files; draft translations are fine but say which ones need a review by a speaker.

@@ -18,22 +18,22 @@ How the app's own visual design gets from Figma into code.
 
 ## Tokens
 
-Tokens are CSS custom properties defined in `frontend/src/styles/tokens.css`, generated from the Figma variables or, for screens designed in Figma Make, extracted from the prototype's styles (`design/figma-make/src/index.css` and the values its components use). Components use tokens only: no hex colors, raw pixel sizes, or font names inside components.
+Tokens are CSS custom properties defined in the Tailwind `@theme` block of `frontend/src/styles/tokens.css` ([ADR 0011](adr/0011-style-the-frontend-with-tailwind-and-design-tokens.md)), generated from the Figma variables or, for screens designed in Figma Make, extracted from the prototype's styles (`design/figma-make/src/index.css` and the values its components use). Components use tokens only, through Tailwind classes generated from them: no hex colors, raw pixel sizes, font names, or arbitrary values (`bg-[#…]`) inside components.
 
-Naming mirrors the Figma variable path, lowercase with dashes (`color/primary/500` → `--color-primary-500`):
+Naming mirrors the Figma variable path, lowercase with dashes (`color/primary/500` → `--color-primary-500`), under Tailwind's namespaces so each token becomes a class (`--color-surface` → `bg-surface`):
 
 | Group | Prefix | Examples |
 |---|---|---|
 | Color | `--color-` | `--color-primary-500`, `--color-surface`, `--color-text-muted`, `--color-danger` |
 | Typography | `--font-`, `--text-`, `--leading-` | `--font-body`, `--text-sm`, `--leading-tight` |
-| Spacing | `--space-` | `--space-1` … `--space-8` |
+| Spacing | `--spacing-` | `--spacing-1` … `--spacing-8` |
 | Radius | `--radius-` | `--radius-sm`, `--radius-full` |
 | Shadow | `--shadow-` | `--shadow-card` |
-| Breakpoints | (in code, see below) | `sm`, `md`, `lg` |
+| Breakpoints | `--breakpoint-` | `--breakpoint-sm`, `--breakpoint-md`, `--breakpoint-lg` |
 
 Semantic tokens (`--color-surface`, `--color-danger`) reference palette tokens (`--color-neutral-50`, `--color-red-600`); components should prefer semantic tokens. Dark mode, if added, only redefines semantic tokens.
 
-> The concrete values and the styling approach (Tailwind theme fed by these tokens vs. CSS Modules) are pending: they will be recorded in an ADR as part of the design-system task.
+Tailwind's default colors and fonts are reset, so only our tokens exist; spacing, type sizes, radii, and shadows use Tailwind's default scale until the design defines its own. The concrete values are still pending.
 
 ## Components
 
