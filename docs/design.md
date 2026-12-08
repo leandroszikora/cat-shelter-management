@@ -139,7 +139,7 @@ Entries that depend on an open question below stay **Exploring** until it's clos
 
 These decisions touch things outside the design and need to be agreed with the team (and recorded in `AGENTS.md`, the data model, or an ADR) before implementation.
 
-**Agreed (2026-12-08)** · to be recorded in `docs/roadmap.md` (v0.3 shifts model) and in [`docs/permissions.md`](permissions.md):
+**Agreed (2026-12-08)** · recorded in [`docs/roadmap.md`](roadmap.md) (v0.3 shifts model) and in [`docs/permissions.md`](permissions.md):
 
 - **Delegates:** an attribute of the volunteer (`is_delegate`), not a third role. Delegates have the same permissions as a `volunteer`; they count for coverage and show the 🔑. Coordinators set it. If delegates ever need their own permissions, it becomes a role, with a migration and an ADR.
 - **Coverage vs. capacity:** both, per shift. `capacity` is the maximum and blocks sign-ups when the shift is full; `min_volunteers` is the minimum (default 2). A shift is covered when it has at least `min_volunteers` people and at least one delegate.
