@@ -42,3 +42,7 @@ infra/          GCP deployment
 ## Contributing
 
 The team works with coding agents (Claude Code and Antigravity). Conventions, commands, and rules are in [AGENTS.md](AGENTS.md); Claude-specific notes are in [CLAUDE.md](CLAUDE.md).
+
+## License
+
+[MIT](LICENSE)
