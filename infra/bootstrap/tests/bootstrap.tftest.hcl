@@ -3,7 +3,7 @@ mock_provider "google" {}
 variables {
   project_id         = "cat-shelter-admin"
   region             = "europe-west1"
-  github_repository  = "leandroszikora/cat-shelter-management"
+  github_repository  = "example-org/cat-shelter-management"
   target_project_ids = ["cat-shelter-staging", "cat-shelter-prod"]
 }
 
@@ -41,7 +41,7 @@ run "creates_hardened_tfstate_bucket_and_oidc_pool" {
   }
 
   assert {
-    condition     = google_iam_workload_identity_pool_provider.github.attribute_condition == "assertion.repository == \"leandroszikora/cat-shelter-management\""
+    condition     = google_iam_workload_identity_pool_provider.github.attribute_condition == "assertion.repository == \"example-org/cat-shelter-management\""
     error_message = "OIDC attribute_condition must restrict tokens to the configured GitHub repository."
   }
 }

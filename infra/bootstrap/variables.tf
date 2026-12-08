@@ -26,7 +26,7 @@ variable "github_repository" {
 
   validation {
     condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repository))
-    error_message = "github_repository must be in 'owner/repo' format (e.g. 'leandroszikora/cat-shelter-management')."
+    error_message = "github_repository must be in 'owner/repo' format (e.g. 'example-org/cat-shelter-management')."
   }
 }
 
