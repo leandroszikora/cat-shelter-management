@@ -40,8 +40,8 @@ We will version the API and the frontend **independently, with SemVer**, and let
 **Components and tags**
 
 - Manifest mode with two packages: `services/api` (type `python`, component `api`) and `frontend` (type `node`, component `frontend`). Tags are `api-vX.Y.Z` and `frontend-vX.Y.Z`. Each app has its own `CHANGELOG.md` in its folder.
+- The `frontend` package is added to the manifest and the config in the same pull request that creates `frontend/package.json`; until then only `services/api` is configured, because release-please fails when a package's version file doesn't exist.
 - The API package also updates its own entry in `services/api/uv.lock` through `extra-files`, so `uv sync --locked` keeps passing.
-- Container images are tagged with the release version and with the commit SHA, so every deployment can be traced back to a commit.
 
 **From commits to versions**
 
@@ -50,7 +50,7 @@ We will version the API and the frontend **independently, with SemVer**, and let
 - Commit conventions that keep this accurate:
   - The scope names the layer the commit touches (`api`, `frontend`, `infra`, `ci`, `docs`).
   - When a change spans both apps, it is split into one commit per app where possible.
-  - Rebase and merge keeps every commit of a pull request, and each one lands in the changelog. A fix to an earlier commit in the same pull request is squashed into that commit before merging (`git commit --fixup` + `git rebase --autosquash`), so the changelog never lists bugs that never reached `main`.
+  - Rebase and merge keeps every commit of a pull request, and each one that touches an app lands in its changelog. In pull requests that touch an app, a fix to an earlier commit in the same pull request is squashed into that commit before merging (`git commit --fixup` + `git rebase --autosquash`), so the changelog never lists bugs that never reached `main`. This doesn't apply to ADR or guardrail pull requests: their review commits are kept so the reviewer can see what changed, and their commits never reach a changelog.
 - CI checks that every commit in a pull request follows the Conventional Commits format, because release-please silently ignores a commit with a malformed type.
 
 **What "major" means**
@@ -61,7 +61,7 @@ We will version the API and the frontend **independently, with SemVer**, and let
 **Before 1.0.0**
 
 - While an app is on `0.x`, a breaking change bumps the minor version (`bump-minor-pre-major`), and a `feat` also bumps the minor version.
-- Each app moves to `1.0.0` when it is first deployed to production with real users, by adding a `Release-As: 1.0.0` footer to a commit. That footer is the only allowed override of the computed version, and it still goes through the release pull request.
+- Each app moves to `1.0.0` when it is first deployed to production with real users, by adding a `Release-As: 1.0.0` footer to a commit that touches that app's folder (release-please assigns the footer to a package by path, like any other commit, so an empty commit is ignored), or with `release-as` in that package's config for that one release, removed afterwards. That is the only allowed override of the computed version, and it still goes through the release pull request.
 
 **Release flow**
 
@@ -75,12 +75,14 @@ We will version the API and the frontend **independently, with SemVer**, and let
 - Releasing is a deliberate act (merging a pull request), and the release pull request always shows what the next release contains.
 - Nothing pushes to `main` from CI, so this keeps working unchanged when branch protection is added.
 - Commit messages now drive releases: a wrong type means a wrong version or a missing changelog entry. The commit lint catches format errors but not a `fix` that should have been a `feat`. The only fix after the merge is a follow-up commit.
-- Rebase and merge, which release-please does not recommend, makes the changelog only as clean as each pull request's commits. Squashing fixups before merging is a new step for both engineers and their agents.
+- Rebase and merge, which release-please does not recommend, makes the changelog only as clean as each pull request's commits. Squashing fixups before merging pull requests that touch an app is a new step for both engineers and their agents.
 - Routing by path means a scope that does not match the paths is not caught. A `feat(api)` that only touches `frontend/` releases the frontend.
 - The frontend's major version is a judgment call that we expect to happen rarely.
 - New setup and maintenance: a GitHub App and its private key as a repository secret, the "Allow GitHub Actions to create and approve pull requests" setting, two release-please config files, and the `uv.lock` entry in `extra-files`, whose JSONPath must be verified when it is implemented.
 - `release-please-action` v5 is a major version the action's own README does not document yet; the implementation pull request pins it by SHA after checking its release notes.
 - Pending:
   - Implementing the release workflow and the commit lint in CI (the lint tool is chosen and justified in that pull request).
-  - Deploying from tags, which follows the deployment ADRs.
+  - Bootstrapping release-please: the initial manifest (`services/api: 0.1.0`) and a `bootstrap-sha`, so the first changelog doesn't include every commit since the repo was created.
+  - Deploying from tags, which follows the deployment ADRs, including how container images are tagged (release version and commit SHA) so every deployment can be traced back to a commit.
+  - Confirming against the release-please docs, when implementing, that `Release-As:` is routed by path in manifest mode.
   - The policy for API versions beyond `/api/v1`.
