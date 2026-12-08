@@ -12,6 +12,8 @@ Proposed
 - Each engineer works with their own agent. Without written conventions, each agent picks its own: `POST /createUser` next to `POST /users`, `{"detail": ...}` errors next to `{"error": ...}`, ORM objects serialized straight to JSON. Every difference costs frontend code to handle it.
 - The stack already includes FastAPI and Pydantic v2 (`AGENTS.md`). FastAPI generates an OpenAPI document from the Pydantic models declared on each endpoint. [ADR 0003](0003-use-modular-backend.md) already makes each module's Pydantic `schemas` part of its public interface.
 - The v0 backlog sketches endpoints that mix styles: CRUD on `/users` and `/shifts`, actions such as `POST /shifts/{id}/signup`, `GET /me/shifts`, and `/auth/login`.
+- The session is a JWT in an `httpOnly` cookie (`AGENTS.md`). The browser sends that cookie on every request to the API, including requests another site triggers, so every state-changing endpoint is a cross-site request forgery (CSRF) target unless the API defends against it.
+- The shelter's time zone is a backend setting (`TIMEZONE`), not the time zone of whoever opens the app: a coordinator abroad must still see shifts in the shelter's local time.
 - The UI languages are not decided yet (`AGENTS.md`), so the API cannot send user-facing text in a given language.
 - Data volumes are small: a shelter has tens to hundreds of volunteers and a few hundred shifts a month (estimate as of 2026-12-07).
 
@@ -45,6 +47,15 @@ We will design the HTTP API as **resource-oriented REST under `/api/v1`**, with 
 - **`me`** is an alias for the current user's id wherever a user id goes in a path: `GET /users/me`, `GET /users/me/shifts`, `PATCH /users/me/password`, `DELETE /shifts/{id}/assignments/me`.
 - **Login and logout are the one exception:** `POST /auth/login` and `POST /auth/logout`, because that convention is universal and a session isn't a resource the client manages.
 - Filtering, sorting, and ranges are query parameters on the collection: `GET /shifts?from=...&to=...`, `GET /users?role=volunteer`.
+- Shelter-wide configuration that the frontend needs is a read-only singleton resource: `GET /settings` (for example `{"timezone": "America/Argentina/Buenos_Aires"}`).
+
+**Session cookie and CSRF**
+
+- The session cookie is `httpOnly`, `SameSite=Lax`, and `Secure` everywhere except local development.
+- Every `POST`, `PATCH`, and `DELETE`, `POST /auth/login` and `/auth/logout` included, must be sent with `Content-Type: application/json`; anything else is rejected with `415` before it reaches the router. An HTML form on another site can't send JSON, and a script on another site can't send it without a CORS preflight.
+- CORS allows an explicit list of origins (never `*`) with credentials; any other origin fails the preflight.
+- The frontend and the API are served **same-site** (the frontend proxying `/api`, or subdomains of one registrable domain), otherwise a `SameSite=Lax` cookie never reaches the API. How that is done belongs to the deployment decision, not to this one.
+- No CSRF token or custom header in v0: the rules above cover it while those conditions hold. If they stop holding (for example, an endpoint that must accept form posts), we add a double-submit token.
 
 **Status codes**
 
@@ -56,7 +67,7 @@ We will design the HTTP API as **resource-oriented REST under `/api/v1`**, with 
 - Every endpoint declares its request model and `response_model`. Endpoints never return SQLAlchemy objects or plain dicts.
 - DTOs live in each module's `schemas.py` and are separate from the SQLAlchemy models in `models.py`. Naming: `<Resource>Create`, `<Resource>Update` (all fields optional, for `PATCH`), `<Resource>Read`.
 - Fields are **`snake_case`** in JSON, the same names as in Python. No aliases.
-- Dates and times are ISO 8601 strings in UTC with an explicit offset; conversion to the shelter's time zone happens in the frontend.
+- Dates and times are ISO 8601 strings in UTC with an explicit offset. The frontend always displays them in the **shelter's time zone**, which it reads from `GET /settings`, never in the browser's time zone.
 
 **Errors**
 
@@ -71,7 +82,8 @@ We will design the HTTP API as **resource-oriented REST under `/api/v1`**, with 
 **Contract**
 
 - The OpenAPI document that FastAPI generates is the source of truth for the contract. A change to it is an API change (`AGENTS.md` rule 4).
-- The frontend's TypeScript types are **generated from that document** with `openapi-typescript` into `frontend/src/api/`, and committed. CI regenerates them and fails if the committed types don't match the API. The HTTP client itself stays hand-written.
+- The backend exports that document without running a server: a script (`python -m app.export_openapi`) calls `create_app().openapi()` with `ENVIRONMENT=local` and writes `openapi.json`. CI runs it in the backend job and passes the file to the frontend job, which doesn't install the backend.
+- The frontend's TypeScript types are **generated from that file** with `openapi-typescript` into `frontend/src/api/`, and committed. CI regenerates them and fails if the committed types don't match the API. The HTTP client itself stays hand-written.
 
 ## Consequences
 
@@ -83,6 +95,8 @@ Easier:
 - Separating DTOs from ORM models means the database schema can change without changing the API, and internal fields (`password_hash`) can't leak by accident.
 - Errors keyed by `code` keep the API independent of the UI languages, which are still undecided.
 - The collection envelope lets us add pagination or metadata to any list without breaking clients.
+- CSRF protection comes from cookie and content-type rules the framework enforces in one place, with no token to issue, store, or send from every screen.
+- Every user sees shift times in the shelter's time zone, wherever they are.
 
 Harder:
 
@@ -93,7 +107,10 @@ Harder:
 - `snake_case` fields look unidiomatic in TypeScript (`shift.starts_at`).
 - Generating types adds a dev dependency to the frontend and one more CI check; whoever changes a DTO has to regenerate and commit the types in the same PR.
 - `limit`/`offset` pagination can skip or repeat rows if the list changes between pages; acceptable at our volumes.
+- The CSRF defense depends on the API never accepting non-JSON state-changing requests and on a same-site deployment; breaking either one reopens CSRF. Default `*.run.app` URLs are cross-site, so the deployment needs a proxy or a shared domain before the session cookie works there.
+- The frontend has to load `GET /settings` before it formats any date.
 
 Pending decisions:
 
+- How the frontend and the API are served same-site in production (proxy or shared domain), in the deployment ADR.
 - How API versions evolve beyond `/api/v1` (when a breaking change is allowed, and how long `v1` lives).
