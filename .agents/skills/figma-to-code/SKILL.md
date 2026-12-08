@@ -51,7 +51,7 @@ The prototype is a high-fidelity reference, not production code. Port it in this
 2. **Base components:** identify the repeated UI pieces (buttons, inputs, cards, badges, ...) and build them in `frontend/src/components/`, using tokens only. Add each to the mapping table in `docs/design.md` (Figma Make component/file → code component).
 3. **Screens:** rebuild screens in `src/features/<domain>/` from base components, wired to the real API instead of the prototype's mock data, following [Writing frontend code](#writing-frontend-code).
 
-Don't copy the prototype's files into `frontend/` wholesale, and don't add its dependencies without the usual justification (AGENTS.md rule 5). Mention anything in the prototype that contradicts `AGENTS.md` (permissions per role, hardcoded language, etc.).
+Don't copy the prototype's files into `frontend/` wholesale, and don't add its dependencies without the usual justification (AGENTS.md rule 5). Mention anything in the prototype that contradicts `AGENTS.md` or `docs/permissions.md` (permissions per role, hardcoded language, etc.).
 
 ## Writing frontend code
 

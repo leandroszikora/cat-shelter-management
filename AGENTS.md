@@ -11,20 +11,7 @@ A web application to manage a cat shelter. We start with **volunteer shift sched
 - Login is required. What each person can do depends on their **role**.
 - Initial roles: `volunteer` and `coordinator`.
 - Phases and deliverables: [docs/roadmap.md](docs/roadmap.md).
-
-### Permissions (v0)
-
-| Action | volunteer | coordinator |
-|---|:-:|:-:|
-| Log in / view own profile | ✅ | ✅ |
-| View the shift calendar | ✅ | ✅ |
-| Sign up for / drop out of a shift with open spots | ✅ | ✅ |
-| View "my shifts" | ✅ | ✅ |
-| Create, edit, and delete shifts | ❌ | ✅ |
-| Assign / remove volunteers from a shift | ❌ | ✅ |
-| Create and deactivate users, change their role | ❌ | ✅ |
-
-There is no public sign-up: coordinators create users. Authorization is **always** enforced in the backend; the frontend only hides what doesn't apply.
+- What each role can do: [docs/permissions.md](docs/permissions.md). Check it before touching authorization, and update it in the same PR when a permission changes. There is no public sign-up: coordinators create users. Authorization is **always** enforced in the backend; the frontend only hides what doesn't apply.
 
 ## Team and workflow
 
@@ -107,6 +94,7 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 │   ├── roadmap.md       # phases, versions, and deliverables
 │   ├── architecture.md  # architecture overview (to be written in v0.1)
 │   ├── design.md        # design system: Figma → tokens and components
+│   ├── permissions.md   # what each role can do
 │   └── adr/             # architecture decisions (Nygard, NNNN-imperative-verb-phrase.md)
 ├── services/
 │   └── api/             # main backend (FastAPI)
