@@ -57,7 +57,7 @@ The Figma Make prototype's code is versioned in `design/figma-make/` so every de
 - **It is a snapshot, never edited by hand.** Each sync replaces the whole folder with the latest export from Figma Make, so local edits would be lost. Change the design in Figma Make and sync again.
 - **Syncing** is done with the [`figma-to-code`](../.agents/skills/figma-to-code/SKILL.md) skill (Figma Make section): download the code from Figma Make as a zip, replace the folder with it, check it has no Figma links, secrets, or personal data, and open a pull request with a single commit, `chore(design): sync Figma Make prototype`, with a short summary of what changed in the body.
 - **Left out of the snapshot:** `.figma/` (Figma Make's own tooling), `AGENTS.md` and `CLAUDE.md` (instructions for Figma Make's agent, which our agents would otherwise load in this folder), and `.gitattributes` (Git LFS rules; the repo doesn't use LFS). Without `.figma/` the snapshot doesn't build on its own (`vite.config.ts` reads `.figma/make/site.json`), which is fine for a reference.
-- **Images** are compressed before they are uploaded to Figma Make (under ~300 KB each), because the export ships them as they are. The pre-commit hooks skip this folder, so the size check is done by hand.
+- **Images** are compressed before they are uploaded to Figma Make (under ~300 KB each), because the export ships them as they are. The pre-commit hooks skip this folder, so the size check is done by hand; CI's full-history secret scan still covers it.
 - **Demo data** uses obviously fictional names (*Alex Demo*, *Berta Demo*, ...), never real people.
 - **Porting** to `frontend/` happens as a separate step: tokens and base components first, then screens, adapted to our stack and the principles above.
 
