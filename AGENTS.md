@@ -86,6 +86,7 @@ To avoid non-git conflicts across parallel sessions:
 | Frontend | React + TypeScript + Vite |
 | Local environment | Docker + Docker Compose |
 | Production | Google Cloud (exact target TBD) |
+| Infrastructure as Code | Terraform (`>= 1.7`), `tflint` |
 | Tooling | `uv` (Python deps), `ruff` (lint/format), `pytest`; `npm`, ESLint, Prettier, Vitest |
 
 The stack will evolve: when something changes, record it here and, if it's a significant decision, in an ADR (`docs/adr/`, Nygard template, `.agents/skills/adr` skill).
@@ -124,7 +125,7 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 │       ├── features/    # one folder per domain: auth, shifts, users, ...
 │       ├── components/  # reusable UI components (design system)
 │       └── routes/
-└── infra/               # GCP deployment (later)
+└── infra/               # Terraform modules, bootstrap, and GCP environments (staging/prod)
 ```
 
 > `services/`, `frontend/`, and `infra/` are created by the v0.1 tasks.
