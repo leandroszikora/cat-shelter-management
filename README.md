@@ -23,10 +23,11 @@ cp .env.example .env
 docker compose up --build
 ```
 
-- Frontend: http://localhost:5173
-- API: http://localhost:8000 (docs at http://localhost:8000/docs)
+- API: http://localhost:8000 (health check at http://localhost:8000/api/v1/health, docs at http://localhost:8000/docs)
+- PostgreSQL: `localhost:5432` (user, password, and database `cat_shelter`)
+- Frontend: http://localhost:5173 (added later in phase v0.1)
 
-> The services are added during phase v0.1; until then these commands don't start anything.
+The host ports come from `API_PORT`, `DB_PORT`, and `FRONTEND_PORT` in `.env`. `docker compose down` stops everything; `docker compose down -v` also deletes the database.
 
 ## Layout
 
