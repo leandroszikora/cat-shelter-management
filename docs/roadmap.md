@@ -22,6 +22,7 @@ Goal: a coordinator can add volunteers and publish shifts; volunteers log in, se
 - Coordinator: create, deactivate, and change the role of users. Seed for the first coordinator.
 - Frontend: login, protected routes, role-based menu, volunteer management.
 - Design system foundations (colors, typography, components).
+- UI in Catalan, Spanish, and English (i18n, ADR 0008), with the language saved in the user's profile.
 
 **Done when:** a coordinator creates a volunteer, the volunteer logs in and only sees what they're allowed to.
 
@@ -39,7 +40,6 @@ Goal: a coordinator can add volunteers and publish shifts; volunteers log in, se
 - Email notifications and reminders.
 - Password recovery and email invitations.
 - Deployment to Google Cloud (e.g. Cloud Run + Cloud SQL), environments, and secrets.
-- UI languages / i18n (to be decided).
 
 ## Phase 2+ — Shelter management (ideas)
 - Cat records (details, photos, status, health and vaccination history).
