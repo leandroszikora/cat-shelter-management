@@ -18,6 +18,7 @@ What each role can do in the app. This table is the reference for authorization:
 | Action | volunteer | coordinator |
 |---|:-:|:-:|
 | Log in / view own profile | ✅ | ✅ |
+| Edit own preferences (UI language) | ✅ | ✅ |
 | View the shift calendar | ✅ | ✅ |
 | Sign up for / drop out of a shift with open spots | ✅ | ✅ |
 | View "my shifts" | ✅ | ✅ |
