@@ -108,10 +108,12 @@ Entries that depend on an open question below stay **Exploring** until it's clos
 **Shifts: weekly summary** · Decided
 - Coverage as a ratio (e.g. **9/14** covered), the dates of the selected week, the number of people assigned, and the uncovered shifts.
 
-**Shifts: layout and rules** · Exploring
+**Shifts: layout** · Exploring
 - Default view: one week, Monday to Sunday, in a single row with **one column per day**. The responsive (wrapping) layout is kept as an alternative view. Pending the phone layout.
-- Each day has a **morning shift (10:00–12:30)** and an **afternoon shift (18:00–20:30)**; the times are editable. Pending the shifts model.
-- A shift is **covered** when it has **at least two people, one of them a delegate**. Pending the delegates and coverage questions.
+
+**Shifts: slots and coverage** · Decided (2026-12-08)
+- Each day has a **morning shift (10:00–12:30)** and an **afternoon shift (18:00–20:30)**, generated from editable slot templates; each shift keeps its own times, so one can be moved or an extra one added.
+- A shift is **covered** when it has at least its minimum number of people (**two** by default) and **at least one delegate**. A shift also has a maximum capacity that blocks sign-ups when full.
 
 **Extras and socialization** · Exploring
 - Shown inside the shift they belong to: extras highlighted in soft yellow, socialization in lilac showing the cat's name.
@@ -135,16 +137,20 @@ Entries that depend on an open question below stay **Exploring** until it's clos
 
 ### Open questions raised by these decisions
 
-These decisions touch things outside the design and need to be agreed with the team (and recorded in `AGENTS.md`, the data model, or an ADR) before implementation:
+These decisions touch things outside the design and need to be agreed with the team (and recorded in `AGENTS.md`, the data model, or an ADR) before implementation.
+
+**Agreed (2026-12-08)** · to be recorded in `docs/roadmap.md` (v0.3 shifts model) and in the `AGENTS.md` permissions table:
+
+- **Delegates:** an attribute of the volunteer (`is_delegate`), not a third role. Delegates have the same permissions as a `volunteer`; they count for coverage and show the 🔑. Coordinators set it. If delegates ever need their own permissions, it becomes a role, with a migration and an ADR.
+- **Coverage vs. capacity:** both, per shift. `capacity` is the maximum and blocks sign-ups when the shift is full; `min_volunteers` is the minimum (default 2). A shift is covered when it has at least `min_volunteers` people and at least one delegate.
+- **Fixed slots vs. free times:** slot templates plus per-shift times. The shelter configures recurring slots (morning 10:00–12:30, afternoon 18:00–20:30, editable) and the coordinator generates the week from them. Each shift stores its own start and end.
+
+**Still open:**
 
 - **Languages:** Catalan by default, with Spanish and English, is proposed in ADR 0008. Until it's accepted, `AGENTS.md` still says the UI languages are undecided.
-- **Delegates:** "delegate" is a new concept. Is it a third role, or a flag on volunteers? It affects the users model, the permissions table, and the coverage rule.
-- **Coverage vs. capacity:** the shifts model planned for v0.3 has a numeric capacity. "At least two people, one a delegate" is a different rule and has to be modeled.
-- **Fixed morning/afternoon slots:** answers the open question in the v0.3 shifts model task (fixed slots vs. free times). It needs to be confirmed there.
-- **Extras, socialization, and main duty:** new concepts that need a definition and a place in the data model, or to be left out of v0. Still to be decided:
-  - **Socialization:** free text, or a selection among the shelter's cats. A selection depends on cat records, which are Phase 2.
-  - **Extra tasks:** free text, or a selection from a predefined list of tasks.
-  - **Main duty:** where it's stored and who sets it.
+- **Socialization:** free text, or a selection among the shelter's cats. A selection depends on cat records, which are Phase 2.
+- **Extra tasks:** free text, or a selection from a predefined list of tasks.
+- **Main duty:** where it's stored and who sets it; to be decided later.
 - **Mobile-first:** seven day columns don't fit at 360px; the phone layout (e.g. a list by day) still needs to be designed.
 - **Contrast:** peach/orange on cream has to be checked for WCAG AA before turning the palette into tokens.
 
