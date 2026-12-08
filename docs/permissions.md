@@ -13,6 +13,8 @@ What each role can do in the app. This table is the reference for authorization:
 - `volunteer`: signs up for shifts and sees their own.
 - `coordinator`: manages shifts and users.
 
+**Delegates** are not a role: a delegate is a volunteer (or coordinator) with the `is_delegate` attribute. It doesn't change what they can do; it only counts for shift coverage (see [docs/roadmap.md](roadmap.md), v0.3). If delegates ever need their own permissions, it becomes a role, with an ADR.
+
 ## Permissions (v0)
 
 | Action | volunteer | coordinator |
@@ -22,9 +24,11 @@ What each role can do in the app. This table is the reference for authorization:
 | View the shift calendar | ✅ | ✅ |
 | Sign up for / drop out of a shift with open spots | ✅ | ✅ |
 | View "my shifts" | ✅ | ✅ |
-| Create, edit, and delete shifts | ❌ | ✅ |
+| Create, edit, and delete shifts (including generating a week from the slot templates) | ❌ | ✅ |
+| Edit the slot templates | ❌ | ✅ |
 | Assign / remove volunteers from a shift | ❌ | ✅ |
 | Create and deactivate users, change their role | ❌ | ✅ |
+| Mark / unmark users as delegates | ❌ | ✅ |
 
 ## Changing permissions
 
