@@ -55,7 +55,10 @@ The Figma Make prototype's code is versioned in `design/figma-make/` so every de
 
 - **It is a reference, not the app.** Nothing in `frontend/` imports from `design/figma-make/`, it is not built, linted, or tested in CI, and its dependencies are not ours (they don't count as new project dependencies). Its mock data and texts are placeholders.
 - **It is a snapshot, never edited by hand.** Each sync replaces the whole folder with the latest export from Figma Make, so local edits would be lost. Change the design in Figma Make and sync again.
-- **Syncing** is done with the [`figma-to-code`](../.agents/skills/figma-to-code/SKILL.md) skill (Figma Make section): export the code from Figma Make, replace the folder, check it has no Figma links or secrets, and commit it on its own as `chore(design): sync Figma Make prototype`, with a short summary of what changed in the body.
+- **Syncing** is done with the [`figma-to-code`](../.agents/skills/figma-to-code/SKILL.md) skill (Figma Make section): download the code from Figma Make as a zip, replace the folder with it, check it has no Figma links, secrets, or personal data, and open a pull request with a single commit, `chore(design): sync Figma Make prototype`, with a short summary of what changed in the body.
+- **Left out of the snapshot:** `.figma/` (Figma Make's own tooling), `AGENTS.md` and `CLAUDE.md` (instructions for Figma Make's agent, which our agents would otherwise load in this folder), and `.gitattributes` (Git LFS rules; the repo doesn't use LFS). Without `.figma/` the snapshot doesn't build on its own (`vite.config.ts` reads `.figma/make/site.json`), which is fine for a reference.
+- **Images** are compressed before they are uploaded to Figma Make (under ~300 KB each), because the export ships them as they are. The pre-commit hooks skip this folder, so the size check is done by hand.
+- **Demo data** uses obviously fictional names (*Alex Demo*, *Berta Demo*, ...), never real people.
 - **Porting** to `frontend/` happens as a separate step: tokens and base components first, then screens, adapted to our stack and the principles above.
 
 ## Design decisions
@@ -90,9 +93,9 @@ Entries that depend on an open question below stay **Exploring** until it's clos
 - A key icon 🔑 marks people who are delegates.
 - The header includes a photo of a cat.
 
-**Palette** · Exploring
+**Palette** · Decided (2026-12-08; was Exploring until the contrast check)
 - Palette taken from degats.org: cream background, peach and orange accents, brown text, white cards.
-- Pending the WCAG AA contrast check (see open questions).
+- Contrast checked on 2026-12-08: every text color passes WCAG AA on its background (accent on cream 5.8:1, white on the orange button 5.1:1, muted text 6–6.5:1, status and highlight labels 7–8:1). Card borders are 2.3:1, which is fine because a status is always also given as text.
 
 **Typography** · Decided
 - Font: **Manrope**. Bold headings, prominent figures in the weekly summary, quieter text for dates and details.
@@ -109,7 +112,9 @@ Entries that depend on an open question below stay **Exploring** until it's clos
 - Coverage as a ratio (e.g. **9/14** covered), the dates of the selected week, the number of people assigned, and the uncovered shifts.
 
 **Shifts: layout** · Exploring
-- Default view: one week, Monday to Sunday, in a single row with **one column per day**. The responsive (wrapping) layout is kept as an alternative view. Pending the phone layout.
+- 2026-12-07: default view: one week, Monday to Sunday, in a single row with **one column per day**. The responsive (wrapping) layout is kept as an alternative view.
+- 2026-12-08: the order is swapped. The **adaptive view** (one day per row on phones, more per row on wider screens) is the default and first option; the week in columns is the second, selectable option.
+- Pending the phone layout, starting with the top of the page (navigation and header), which is being rethought.
 
 **Shifts: slots and coverage** · Decided (2026-12-08)
 - Each day has a **morning shift (10:00–12:30)** and an **afternoon shift (18:00–20:30)**, generated from editable slot templates; each shift keeps its own times, so one can be moved or an extra one added.
@@ -121,6 +126,10 @@ Entries that depend on an open question below stay **Exploring** until it's clos
 
 **Team and duties** · Decided
 - List of volunteers **sorted alphabetically by name**, with each person's main duty and a key next to delegates.
+- A person's main task is called a **duty** (*funció*), never a "role": `role` is reserved for the permission roles (`volunteer`, `coordinator`).
+
+**People are referenced by id** · Decided (2026-12-08)
+- Shifts, filters, and "My shifts" refer to a person by their **id**, never by their name; the name is only for display. Two people can share a name, and a name can change.
 
 **My shifts** · Decided
 - Shows **only this week's shifts assigned to the selected profile**, with times, coverage status, and extras and socialization when they apply.
@@ -145,14 +154,14 @@ These decisions touch things outside the design and need to be agreed with the t
 - **Coverage vs. capacity:** both, per shift. `capacity` is the maximum and blocks sign-ups when the shift is full; `min_volunteers` is the minimum (default 2). A shift is covered when it has at least `min_volunteers` people and at least one delegate.
 - **Fixed slots vs. free times:** slot templates plus per-shift times. The shelter configures recurring slots (morning 10:00–12:30, afternoon 18:00–20:30, editable) and the coordinator generates the week from them. Each shift stores its own start and end.
 - **Extra tasks:** free text in the shift's notes, not a predefined list. Coordinators write them when they edit the shift.
+- **Contrast:** checked on 2026-12-08; the palette passes WCAG AA (see **Palette**).
 - **Languages:** decided in [ADR 0008](adr/0008-internationalize-the-frontend-with-react-i18next.md) (accepted 2026-12-08): Catalan by default, with Spanish and English.
 
 **Still open:**
 
 - **Socialization:** free text, or a selection among the shelter's cats. A selection depends on cat records, which are Phase 2.
 - **Main duty:** where it's stored and who sets it; to be decided later.
-- **Mobile-first:** seven day columns don't fit at 360px; the phone layout (e.g. a list by day) still needs to be designed.
-- **Contrast:** peach/orange on cream has to be checked for WCAG AA before turning the palette into tokens.
+- **Mobile-first:** seven day columns don't fit at 360px. The adaptive view (one day per row) is now the default; the top of the page (navigation and header) still needs to be rethought for phones.
 
 ## Workflow
 
