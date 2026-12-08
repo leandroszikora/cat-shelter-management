@@ -4,7 +4,7 @@ An overview of how the cat shelter app is built: its components, how the backend
 
 This document describes the system; it does not make decisions. Each decision lives in an ADR ([index](adr/README.md)), and when the two disagree, the accepted ADR wins and this document gets fixed. Day-to-day conventions and commands are in [AGENTS.md](../AGENTS.md); phases and scope are in [roadmap.md](roadmap.md).
 
-> **Status (v0.1).** Built so far: the API skeleton (`services/api`: app factory, settings, `/api/v1/health`), the module boundary checks, and backend CI. The database layer, Docker Compose, the frontend, authentication, and the domain modules are planned; this document marks each part as **built**, **planned**, or **pending decision**.
+> **Status (v0.1).** Built so far: the API skeleton (`services/api`: app factory, settings, `/api/v1/health`), the database layer (SQLAlchemy session per request, Alembic), the module boundary checks, backend CI, and the Docker Compose environment (database and API). The frontend, authentication, and the domain modules are planned; this document marks each part as **built**, **planned**, or **pending decision**.
 
 ## Components
 
@@ -25,8 +25,8 @@ flowchart LR
 |---|---|---|
 | `frontend/` | Single-page app. Talks only to the API; holds no business rules. | Planned (v0.1) |
 | `services/api/` | The only backend: a modular monolith split by domain ([ADR 0003](adr/0003-use-modular-backend.md)). | Skeleton built |
-| PostgreSQL 16 | One database, one Alembic migration history. | Planned (v0.1) |
-| `docker-compose.yml` | Runs all three locally with hot reload. | Planned (v0.1) |
+| PostgreSQL 16 | One database, one Alembic migration history. | Built |
+| `docker-compose.yml` | Runs all three locally with hot reload; the API applies migrations on start. | Built for `db` and `api`; `frontend` planned (v0.1) |
 | Google Cloud | Production. | Pending decision (Phase 1) |
 
 The browser calls the API directly: in local development the frontend runs on its own origin (`http://localhost:5173` by default), so the API allows it through CORS with credentials (`CORS_ORIGINS`, explicit origins only, never `*`). [ADR 0006](adr/0006-design-the-http-api-as-resource-oriented-rest.md) requires the frontend and the API to be served same-site in production (a `SameSite=Lax` session cookie needs it); how that is done is part of the deployment decision.
@@ -65,7 +65,7 @@ Planned modules for v0: `auth` (`POST /auth/login` and `/auth/logout`), `users` 
 
 ### Request lifecycle and transactions
 
-One database session per request, shared by every repository in that request. `core.db.get_db` is the unit of work: it commits after the endpoint returns and before the response is sent, and rolls back on any exception. Services and repositories never commit. *(Planned: v0.1 database task.)*
+One database session per request, shared by every repository in that request. `core.db.get_db` is the unit of work: it commits after the endpoint returns and before the response is sent, and rolls back on any exception. Services and repositories never commit.
 
 ```mermaid
 sequenceDiagram
