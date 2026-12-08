@@ -8,7 +8,7 @@ Proposed
 
 ## Context
 
-- [ADR 0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md) and [ADR 0002](0002-merge-changes-into-main-through-pull-requests.md) say that ADR PRs and guardrail PRs need the other engineer's approval before they are merged. The guardrail paths are listed in `AGENTS.md`: `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/settings.json`, `.githooks/`, `.github/`, `.pre-commit-config.yaml`, `docs/adr/`, and the Alembic migrations.
+- [ADR 0001](0001-record-architecture-decisions-in-reviewed-pull-requests.md) and [ADR 0002](0002-merge-changes-into-main-through-pull-requests.md), whose rules [ADR 0009](0009-protect-main-with-a-github-ruleset.md) carries forward, say that ADR PRs and guardrail PRs need the other engineer's approval before they are merged. The guardrail paths are listed in `AGENTS.md`: `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/settings.json`, `.githooks/`, `.github/`, `.pre-commit-config.yaml`, `docs/adr/`, and the Alembic folder (`services/api/migrations/`, which also holds `env.py` and the revision template).
 - So far that approval has been an agreement only. The "Protect main" ruleset ([ADR 0009](0009-protect-main-with-a-github-ruleset.md)) requires a PR and green CI, but zero approvals, so either engineer can merge a guardrail PR alone. ADR 0009 left enforcing this with `CODEOWNERS` for its own ADR.
 - Code PRs must keep working as they do now: the author merges once CI is green, with no review needed.
 - The ADR workflow adds an `Accepted` commit after the approval and merges right after it, without asking for a new review.
@@ -26,8 +26,9 @@ We will add `.github/CODEOWNERS` listing both engineers as owners of every guard
 
 - A PR that touches a guardrail path can only be merged after the other engineer approves it.
 - Approvals are not dismissed when new commits are pushed, and the last push doesn't need its own approval, so the ADR `Accepted` commit can still follow the approval. The rule that a conflict resolved after approval needs a new approval stays an agreement.
+- The ruleset also has "Require an additional approval for unattributed Copilot pull requests" (`require_extra_approval_for_unattributed_changes`), which GitHub turns on by default. It doesn't change this flow: it only applies to pull requests that Copilot opens under its own identity rather than on behalf of a person, and it has no effect while the ruleset requires zero approvals. Our PRs, including those an agent opens with `gh`, are opened by a person's account. We leave it on.
 - `CODEOWNERS` and the guardrail list in `AGENTS.md` change together, in the same PR.
-- The ruleset setting is turned on right after this ADR is merged, so that the file and the rule arrive together.
+- The ruleset setting is turned on right after this ADR is merged, so that the file and the rule arrive together. Then we check it with a throwaway PR that touches a guardrail path: it must show "Review required" for the author, and the other engineer's approval must unblock it. The result is noted in this ADR's PR, and the throwaway PR is closed without merging.
 
 ## Consequences
 
