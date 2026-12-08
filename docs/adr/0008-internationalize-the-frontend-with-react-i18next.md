@@ -68,17 +68,17 @@ This order is implemented as **our own small function**, with a test for each st
 **Adding and checking texts**
 
 - A new text is added to the **three** files in the same PR as the screen that uses it. A first draft may be machine- or agent-written.
-- **Every new or changed translation is reviewed before the PR is merged**, by role:
-  - **Catalan and Spanish:** a team member who speaks the language.
-  - **English:** a team member with a working level of English.
-  The PR description lists the keys that need review and in which languages, and the reviewer confirms them in the PR. If no reviewer is available for a language, the PR waits; it is not merged with unreviewed translations.
+- **Every new or changed translation is reviewed before the PR is merged** by someone who speaks the language:
+  - **The PR's author may review the translations in a language they speak.** Otherwise, another team member who speaks it does.
+  - The PR description lists the keys reviewed, in which languages, and by whom.
+  - If no reviewer is available for a language, the PR waits; it is not merged with unreviewed translations.
 - A Vitest test fails if the three files don't have exactly the same keys, or if any value is empty, so a PR can't leave a language with missing or blank texts.
 - A key missing at runtime (which the test makes rare) uses the fallback chain above instead of showing the key.
 
 ## Consequences
 
 - Adding a screen means adding its keys to three files, which is slower than writing text inline, and the test makes it mandatory.
-- Every PR with new or changed texts needs a translation review for each language before it can be merged. If no reviewer is available for a language, frontend PRs with texts wait, so the team has to keep a reviewer for each language (or bring one in, for example a shelter volunteer) as long as that language is shipped.
+- Every PR with new or changed texts needs a translation review for each language before it can be merged. Today both engineers speak Catalan, Spanish, and English, so the author can usually review their own translations and frontend PRs don't need the other engineer just for texts. If that stops being true for a language (a new team member, a new language), PRs with texts in it wait for a reviewer, so the team has to keep one for each language it ships (or bring one in, for example a shelter volunteer).
 - Changing or fixing a text is a one-line JSON change, without touching components. Adding a language later is a new JSON file plus an entry in the selector.
 - Two new frontend dependencies: `i18next` (the translation engine) and `react-i18next` (its React bindings). Language detection is our own code, so it has to be maintained and tested by us.
 - The UI works offline and costs nothing per use; no UI text is sent to a third party.
