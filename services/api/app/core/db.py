@@ -27,10 +27,11 @@ their repository through a provider, so tests can replace either::
 """
 
 from collections.abc import Iterator
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy import Engine, MetaData, create_engine
+from sqlalchemy import DateTime, Engine, MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import Settings
@@ -48,6 +49,9 @@ NAMING_CONVENTION = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    # Times are stored in UTC as timestamptz: a plain ``Mapped[datetime]`` would
+    # otherwise become ``timestamp without time zone``.
+    type_annotation_map = {datetime: DateTime(timezone=True)}
 
 
 SessionFactory = sessionmaker[Session]
