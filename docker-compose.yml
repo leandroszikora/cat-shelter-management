@@ -21,7 +21,9 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cat_shelter -d cat_shelter"]
+      # Over TCP: on the first start, initdb runs a temporary server on the Unix socket
+      # only, so a socket check could pass before the real server is up.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 2s
       timeout: 5s
       retries: 30
@@ -33,6 +35,8 @@ services:
     command: >-
       sh -c "uv run alembic upgrade head
       && exec uv run uvicorn app.main:create_app --factory --reload --host 0.0.0.0 --port 8000"
+    # Retry a few times if it exits with an error (e.g. the database restarted under it).
+    restart: on-failure:3
     env_file: .env
     environment:
       # This file only runs the local environment.
