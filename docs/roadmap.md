@@ -27,9 +27,9 @@ Goal: a coordinator can add volunteers and publish shifts; volunteers log in, se
 **Done when:** a coordinator creates a volunteer, the volunteer logs in and only sees what they're allowed to.
 
 ### v0.3 — Shifts
-- Shift model (date, start and end time, type/title, `capacity`, `min_volunteers`, notes) and assignments. Each shift stores its own times.
-- Slot templates: the shelter's recurring slots (by default morning 10:00–12:30 and afternoon 18:00–20:30), editable by coordinators. The coordinator generates a week of shifts from them, then moves, adds, or removes single shifts as needed.
-- Delegates: an `is_delegate` attribute on users (not a role), set by coordinators. Delegates have the same permissions as volunteers.
+- Shift model (start and end as UTC instants, type/title, `capacity`, `min_volunteers`, notes) and assignments. Each shift stores its own start and end. Extra tasks go in the notes as free text.
+- Slot templates: the shelter's recurring slots in its local time (by default morning 10:00–12:30 and afternoon 18:00–20:30), editable by coordinators. The coordinator generates a week of shifts from them, then moves, adds, or removes single shifts as needed. Generating a week depends on how calendar day boundaries are computed in the shelter's time zone, still open in [docs/architecture.md](architecture.md): decide it before this work starts.
+- Delegates: an `is_delegate` attribute on users (not a role), set by coordinators. Being a delegate doesn't change a user's permissions.
 - Coverage: a shift is **covered** when it has at least `min_volunteers` people (2 by default) and at least one delegate. `capacity` is the maximum: sign-ups are blocked when the shift is full.
 - API: shift CRUD (coordinator), generating a week from the slot templates, listing by date range with each shift's coverage, sign-up and drop-out with capacity checks, manual assignment.
 - Frontend: week/month calendar with coverage status, shift management (coordinator), sign-up and "My shifts" (volunteer).

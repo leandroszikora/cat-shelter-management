@@ -117,7 +117,7 @@ Entries that depend on an open question below stay **Exploring** until it's clos
 
 **Extras and socialization** · Exploring
 - Shown inside the shift they belong to: extras highlighted in soft yellow, socialization in lilac showing the cat's name.
-- Pending how both are entered (see open questions).
+- Extras are free text in the shift's notes (agreed 2026-12-08); how socialization is entered is still open (see open questions).
 
 **Team and duties** · Decided
 - List of volunteers **sorted alphabetically by name**, with each person's main duty and a key next to delegates.
@@ -141,15 +141,15 @@ These decisions touch things outside the design and need to be agreed with the t
 
 **Agreed (2026-12-08)** · recorded in [`docs/roadmap.md`](roadmap.md) (v0.3 shifts model) and in [`docs/permissions.md`](permissions.md):
 
-- **Delegates:** an attribute of the volunteer (`is_delegate`), not a third role. Delegates have the same permissions as a `volunteer`; they count for coverage and show the 🔑. Coordinators set it. If delegates ever need their own permissions, it becomes a role, with a migration and an ADR.
+- **Delegates:** an attribute of the user (`is_delegate`), not a third role. A delegate can be a volunteer or a coordinator, and being one doesn't change their permissions; delegates count for coverage and show the 🔑. Coordinators set it. If delegates ever need their own permissions, it becomes a role, with a migration and an ADR.
 - **Coverage vs. capacity:** both, per shift. `capacity` is the maximum and blocks sign-ups when the shift is full; `min_volunteers` is the minimum (default 2). A shift is covered when it has at least `min_volunteers` people and at least one delegate.
 - **Fixed slots vs. free times:** slot templates plus per-shift times. The shelter configures recurring slots (morning 10:00–12:30, afternoon 18:00–20:30, editable) and the coordinator generates the week from them. Each shift stores its own start and end.
+- **Extra tasks:** free text in the shift's notes, not a predefined list. Coordinators write them when they edit the shift.
 - **Languages:** decided in [ADR 0008](adr/0008-internationalize-the-frontend-with-react-i18next.md) (accepted 2026-12-08): Catalan by default, with Spanish and English.
 
 **Still open:**
 
 - **Socialization:** free text, or a selection among the shelter's cats. A selection depends on cat records, which are Phase 2.
-- **Extra tasks:** free text, or a selection from a predefined list of tasks.
 - **Main duty:** where it's stored and who sets it; to be decided later.
 - **Mobile-first:** seven day columns don't fit at 360px; the phone layout (e.g. a list by day) still needs to be designed.
 - **Contrast:** peach/orange on cream has to be checked for WCAG AA before turning the palette into tokens.
