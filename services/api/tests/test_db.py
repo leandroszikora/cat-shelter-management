@@ -5,15 +5,18 @@ A throwaway table and a repository/service pair wired like a real module's
 """
 
 from collections.abc import Iterator
+from datetime import datetime
 from typing import Annotated
 
 import pytest
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, status
 from httpx import AsyncClient
-from sqlalchemy import Engine, MetaData, text
-from sqlalchemy.orm import Session
+from sqlalchemy import Engine, ForeignKey, MetaData, text
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy.schema import CreateTable
 
-from app.core.db import Base, DbSession
+from app.core.db import NAMING_CONVENTION, Base, DbSession
 
 
 class ProbeRepository:
@@ -133,17 +136,45 @@ async def test_a_failed_commit_returns_an_error_not_a_success(
 
 @pytest.mark.anyio
 async def test_repositories_in_a_request_share_one_session(
-    client: AsyncClient, clean_db: Engine
+    client: AsyncClient,
 ) -> None:
+    # No database needed: the session never opens a connection here.
     response = await client.get("/probe/shared-session")
 
     assert response.json() == {"shared": True}
 
 
-def test_base_names_constraints_deterministically() -> None:
-    metadata: MetaData = Base.metadata
+class ProbeBase(DeclarativeBase):
+    # Same configuration as Base, on its own metadata so these throwaway tables
+    # never reach Base.metadata (and `alembic check`).
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    type_annotation_map = Base.type_annotation_map
 
-    assert metadata.naming_convention["pk"] == "pk_%(table_name)s"
-    assert metadata.naming_convention["fk"] == (
-        "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s"
-    )
+
+class Owner(ProbeBase):
+    __tablename__ = "owner"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+
+class Pet(ProbeBase):
+    __tablename__ = "pet"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("owner.id"))
+    tag: Mapped[str] = mapped_column(unique=True)
+    born_at: Mapped[datetime]
+
+
+def test_base_names_constraints_deterministically() -> None:
+    ddl = str(CreateTable(Pet.__table__).compile(dialect=postgresql.dialect()))
+
+    assert "CONSTRAINT pk_pet PRIMARY KEY" in ddl
+    assert "CONSTRAINT fk_pet_owner_id_owner FOREIGN KEY" in ddl
+    assert "CONSTRAINT uq_pet_tag UNIQUE" in ddl
+
+
+def test_base_stores_datetimes_as_timestamptz() -> None:
+    ddl = str(CreateTable(Pet.__table__).compile(dialect=postgresql.dialect()))
+
+    assert "born_at TIMESTAMP WITH TIME ZONE NOT NULL" in ddl
