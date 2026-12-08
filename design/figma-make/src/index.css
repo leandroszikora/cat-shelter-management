@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-line: #eaded4;
+  --color-ink: #3a2c22;
+  --color-muted: #705a4a;
+  --color-accent: #a64008;
+  --color-brand-peach: #f6a867;
+  --color-brand-brown: #4a2509;
+  --color-peach-100: #fce3ce;
+  --color-peach-ink: #873709;
+  --color-canvas: #faf6f2;
+  --color-hero-shade: #41220f;
+  --color-hero-kicker: #ffd7b5;
+  --color-hero-copy: #fff4eb;
+  --color-status-covered-bg: #e6efe0;
+  --color-status-covered-text: #354b2d;
+  --color-status-covered-border: #a8bc9c;
+  --color-status-uncovered-bg: #fbe1d9;
+  --color-status-uncovered-text: #842e20;
+  --color-status-uncovered-border: #d89c8e;
+  --color-socialization-bg: #eee6f6;
+  --color-socialization-text: #513668;
+  --color-extras-bg: #fff4dc;
+  --color-extras-text: #634608;
+  --color-selected-border: #c98656;
+  --color-today-bg: #fff1e5;
+  --color-calendar-heading-bg: #fcfaf8;
+  --color-brand-orange: #b84e0c;
+  --color-brand-orange-hover: #983b08;
+  --color-badge-brown: #77340d;
+  --color-duty-care-border: #cf7639;
+  --color-duty-cleaning-border: #8ea582;
+  --color-duty-adoptions-border: #a68cc2;
+  --color-duty-feeding-border: #d0a754;
+  --color-duty-feeding-bg: #fff1cc;
+  --color-open-border: #b6815d;
+  --color-open-bg: #fff9f3;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body { @apply bg-canvas text-ink; font-family: Manrope, system-ui, sans-serif; }
+  button, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
+
+@layer components {
+  .control, .primary { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-bold; }
+  .control { @apply border-line bg-white hover:bg-canvas; }
+  .primary { @apply border-transparent bg-brand-orange text-white hover:bg-brand-orange-hover; }
+  .shift { @apply mb-1 flex min-h-11 w-full flex-col justify-center rounded-md border-l-2 px-2 py-1 text-left text-sm leading-snug; overflow-wrap: anywhere; }
+  .dot { @apply h-3 w-3 rounded-full border; }
+  .tone0 { @apply border-duty-care-border bg-peach-100 text-badge-brown; }
+  .tone1 { @apply border-duty-cleaning-border bg-status-covered-bg text-status-covered-text; }
+  .tone2 { @apply border-duty-adoptions-border bg-socialization-bg text-socialization-text; }
+  .tone3 { @apply border-duty-feeding-border bg-duty-feeding-bg text-extras-text; }
+  .open { @apply border border-dashed border-open-border bg-open-bg; }
+  .empty { @apply min-h-11 w-full rounded-md text-lg text-muted hover:bg-canvas; }
+  dialog label { @apply grid gap-1 text-sm font-semibold; }
+  dialog input, dialog select { @apply min-h-11 w-full rounded-lg border border-line px-3; }
+  select.control, dialog select {
+    appearance: none;
+    padding-inline-end: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23705a4a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    background-size: 1rem;
+  }
+  @media (forced-colors: active) {
+    select.control, dialog select { appearance: auto; background-image: none; }
+  }
+}
