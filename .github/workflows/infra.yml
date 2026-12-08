@@ -43,25 +43,18 @@ jobs:
       - name: Run Terraform fmt, tflint, validate, and test
         run: bash infra/scripts/check.sh
 
-  plan:
-    name: Terraform Plan (${{ matrix.environment }})
+  plan-staging:
+    name: Terraform Plan (staging)
     needs: [lint-and-test]
     if: >-
       github.event_name == 'pull_request' &&
       vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' &&
-      vars.TF_STATE_BUCKET != ''
+      vars.TF_STATE_BUCKET != '' &&
+      vars.GCP_PROJECT_ID_STAGING != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - environment: staging
-            project_var: GCP_PROJECT_ID_STAGING
-          - environment: prod
-            project_var: GCP_PROJECT_ID_PROD
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -78,15 +71,54 @@ jobs:
           terraform_version: "~1.10.0"
 
       - name: Terraform Init (remote GCS state)
-        working-directory: infra/envs/${{ matrix.environment }}
+        working-directory: infra/envs/staging
         run: >-
           terraform init -input=false
           -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
 
       - name: Terraform Plan
-        working-directory: infra/envs/${{ matrix.environment }}
+        working-directory: infra/envs/staging
         env:
-          TF_VAR_project_id: ${{ vars[matrix.project_var] }}
+          TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID_STAGING }}
+        run: terraform plan -input=false -no-color
+
+  plan-prod:
+    name: Terraform Plan (prod)
+    needs: [lint-and-test]
+    if: >-
+      github.event_name == 'pull_request' &&
+      vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' &&
+      vars.TF_STATE_BUCKET != '' &&
+      vars.GCP_PROJECT_ID_PROD != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via OIDC
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.10.0"
+
+      - name: Terraform Init (remote GCS state)
+        working-directory: infra/envs/prod
+        run: >-
+          terraform init -input=false
+          -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: Terraform Plan
+        working-directory: infra/envs/prod
+        env:
+          TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID_PROD }}
         run: terraform plan -input=false -no-color
 
   apply-staging:
