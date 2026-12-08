@@ -85,7 +85,7 @@ To avoid non-git conflicts across parallel sessions:
 | Database | PostgreSQL 16 |
 | Frontend | React + TypeScript + Vite |
 | Local environment | Docker + Docker Compose |
-| Production | Google Cloud (exact target TBD) |
+| Production | Google Cloud (Cloud Run, Cloud SQL for PostgreSQL 16, Artifact Registry, Secret Manager) |
 | Tooling | `uv` (Python deps), `ruff` (lint/format), `pytest`; `npm`, ESLint, Prettier, Vitest |
 
 The stack will evolve: when something changes, record it here and, if it's a significant decision, in an ADR (`docs/adr/`, Nygard template, `.agents/skills/adr` skill).
