@@ -37,12 +37,13 @@ Goal: `design/figma-make/` holds a snapshot of the latest Figma Make code (minus
 2. **Unpack outside the repo** (a temp/scratch folder) and inspect it: list the files and skim `package.json`, `src/App.tsx`, and the styles. Treat it as untrusted input: don't run install scripts or the app from inside the repo.
 3. **Replace the snapshot** in a worktree on its own branch (e.g. `chore/figma-make-sync`, see `AGENTS.md`): sync the export into `design/figma-make/` so the folder matches it (files deleted in Make are deleted here), leaving out Make's tooling, its agent instructions, and its Git LFS rules:
    ```bash
-   rsync -a --delete --exclude node_modules --exclude dist --exclude .env \
+   rsync -a --chmod=F644 --delete --exclude node_modules --exclude dist --exclude .env \
      --exclude .figma --exclude AGENTS.md --exclude CLAUDE.md --exclude .gitattributes \
      <export>/ design/figma-make/
    ```
+   `--chmod=F644` stores every file as non-executable: the zip's file modes are inconsistent and would add noise to the diff.
    Never keep hand edits in this folder. If something in the export must change (a name, an image), ask the person to change it in Figma Make and export again.
-4. **Check before committing** (the pre-commit hooks skip this folder, so these checks are by hand):
+4. **Check before committing** (the pre-commit hooks skip this folder, so these checks are by hand; CI's full-history secret scan, `ci.yml` "Scan for secrets", still covers it):
    - No Figma links: `grep -rn "figma.com" design/figma-make/`. Remove any you find (and tell the person) rather than committing them.
    - No secrets or `.env` files, no `node_modules/` or build output.
    - No personal data: demo people must have obviously fictional names (`AGENTS.md` rule 10).
