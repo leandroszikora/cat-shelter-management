@@ -92,7 +92,7 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 │   └── skills -> ../.agents/skills   # symlink so Claude Code finds them
 ├── docs/
 │   ├── roadmap.md       # phases, versions, and deliverables
-│   ├── architecture.md  # architecture overview (to be written in v0.1)
+│   ├── architecture.md  # architecture overview: components, modules, auth, dates
 │   ├── design.md        # design system: Figma → tokens and components
 │   ├── permissions.md   # what each role can do
 │   └── adr/             # architecture decisions (Nygard, NNNN-imperative-verb-phrase.md)
@@ -118,6 +118,8 @@ The stack will evolve: when something changes, record it here and, if it's a sig
 > `services/`, `frontend/`, and `infra/` are created by the v0.1 tasks.
 
 ### Architecture
+
+The big picture (components, request lifecycle, auth flow, dates and time zones) is in [docs/architecture.md](docs/architecture.md); the rules agents follow day to day are below.
 
 - We start with **one modular backend** (`services/api`) split by domain, not with many microservices ([ADR 0003](docs/adr/0003-use-modular-backend.md)).
 - **Inside a module:** `router.py` (HTTP only) → `service.py` (business rules: a service class plus its `get_<module>_service` provider) → `repository.py` (all SQLAlchemy queries) → `models.py`; DTOs in `schemas.py`. Repositories and services are injected with `Depends`. `app/main.py` mounts each module's `router`.
