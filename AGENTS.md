@@ -140,7 +140,7 @@ The big picture (components, request lifecycle, auth flow, dates and time zones)
 ```bash
 git config core.hooksPath .githooks   # first time only: blocks pushes to main and runs pre-commit on each commit (needs uv)
 cp .env.example .env            # first time only
-docker compose up --build       # starts db + api (frontend once it exists); ports from .env
+docker compose up --build       # starts db + api (frontend once it exists), runs migrations; ports from .env
 docker compose down             # stops it; add -v to also delete the database volume
 docker compose exec api uv run pytest   # needs Postgres: uses TEST_DATABASE_URL, or DATABASE_URL's server + "<db>_test"
 docker compose exec api uv run ruff check .
