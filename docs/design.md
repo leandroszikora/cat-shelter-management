@@ -58,6 +58,81 @@ The Figma Make prototype's code is versioned in `design/figma-make/` so every de
 - **Syncing** is done with the [`figma-to-code`](../.agents/skills/figma-to-code/SKILL.md) skill (Figma Make section): export the code from Figma Make, replace the folder, check it has no Figma links or secrets, and commit it on its own as `chore(design): sync Figma Make prototype`, with a short summary of what changed in the body.
 - **Porting** to `frontend/` happens as a separate step: tokens and base components first, then screens, adapted to our stack and the principles above.
 
+## Design decisions
+
+Product and UX decisions taken while iterating on the design (mostly in Figma Make). The design is still being explored, so every entry has a status:
+
+| Status | Meaning |
+|---|---|
+| **Exploring** | Being tried out; may change. Don't build on it yet. |
+| **Decided** | Chosen. This is what gets implemented in `frontend/`. |
+| **Discarded** | Tried and dropped, with the reason, so it isn't tried again. |
+| **Deferred** | Agreed to leave for later; not part of the current iteration. |
+
+When a decision changes, update its status and add the new one with its date instead of deleting the old one.
+
+### Iteration 1 scope (2026-12-07)
+
+The first iteration is designed for a **single generic user view**: no logged-in state and no differences by role. It covers three tabs:
+
+1. **Shifts** (*Torns*): the weekly overview of shifts.
+2. **Team and duties** (*Equip i funcions*): the volunteers and each person's main duty.
+3. **My shifts** (*Els meus torns*): the shifts of the selected profile.
+
+Designing the logged-in app, the role-based views (`volunteer` / `coordinator`), and defining what each role can see and do are follow-up tasks.
+
+### Decisions (2026-12-07)
+
+**Visual style** · Decided
+- Palette taken from degats.org: cream background, peach and orange accents, brown text, white cards.
+- Shift status: **green** = covered, **red** = not covered, always together with a text label (never color alone).
+- Extras are highlighted in soft yellow; socialization in lilac, showing the cat's name.
+- A key icon 🔑 marks people who are delegates.
+- The header includes a photo of a cat.
+
+**Typography** · Decided
+- Font: **Manrope**. Bold headings, prominent figures in the weekly summary, quieter text for dates and details.
+
+**Navigation and languages** · Decided
+- Three tabs: Shifts, Team and duties, My shifts.
+- Catalan is the default UI language; the language selector order is **Català → Castellano → English**.
+- Dropdowns keep the arrow away from the edge.
+
+**Shifts** · Decided
+- Default view: one week, Monday to Sunday, in a single row with **one column per day**. The responsive (wrapping) layout is kept as an alternative view.
+- Each day has a **morning shift (10:00–12:30)** and an **afternoon shift (18:00–20:30)**; the times are editable.
+- A shift is **covered** when it has **at least two people, one of them a delegate**.
+- Weekly summary: coverage as a ratio (e.g. **9/14** covered), the dates of the selected week, the number of people assigned, and the uncovered shifts.
+- Extras and socialization are shown inside the shift they belong to.
+
+**Team and duties** · Decided
+- List of volunteers **sorted alphabetically by name**, with each person's main duty and a key next to delegates.
+
+**My shifts** · Decided
+- Shows **only this week's shifts assigned to the selected profile**, with times, coverage status, and extras and socialization when they apply.
+- Includes a list of the main morning and afternoon duties (placeholder content for now).
+- Has a slot for the **responsibilities guide (PDF)**; the document hasn't been received yet.
+
+**Discarded**
+- Night shift.
+- Standalone tasks, and a checklist of basic tasks inside the calendar.
+- The "Scheduled shifts" counter: the total (14) alone doesn't say how many shifts still need people. Replaced by the covered ratio.
+
+**Deferred**
+- Backend, real login, and shared saving. The prototype uses demo profiles and changes are reset on reload.
+
+### Open questions raised by these decisions
+
+These decisions touch things outside the design and need to be agreed with the team (and recorded in `AGENTS.md`, the data model, or an ADR) before implementation:
+
+- **Languages:** `AGENTS.md` says the UI languages are still to be decided and not to hardcode a choice. Catalan by default with Spanish and English needs to go through the i18n task (Phase 1 in the roadmap) or be brought forward.
+- **Delegates:** "delegate" is a new concept. Is it a third role, or a flag on volunteers? It affects the users model, the permissions table, and the coverage rule.
+- **Coverage vs. capacity:** the shifts model planned for v0.3 has a numeric capacity. "At least two people, one a delegate" is a different rule and has to be modeled.
+- **Fixed morning/afternoon slots:** answers the open question in the v0.3 shifts model task (fixed slots vs. free times). It needs to be confirmed there.
+- **Extras, socialization, and main duty:** new concepts (socialization is linked to a cat, and cat records are Phase 2). They need a definition and a place in the data model, or to be left out of v0.
+- **Mobile-first:** seven day columns don't fit at 360px; the phone layout (e.g. a list by day) still needs to be designed.
+- **Contrast:** peach/orange on cream has to be checked for WCAG AA before turning the palette into tokens.
+
 ## Workflow
 
 1. The design is done in Figma: in a Figma Design file using variables, components, and auto layout, or iterated in Figma Make.
