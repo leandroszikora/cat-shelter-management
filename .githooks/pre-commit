@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run the hooks in .pre-commit-config.yaml on the staged files.
+# `pre-commit install` refuses to run while core.hooksPath is set (ADR 0002 sets
+# it to .githooks), so this versioned hook calls pre-commit directly.
+# Enable once per clone: git config core.hooksPath .githooks
+
+if ! command -v uvx >/dev/null 2>&1; then
+  echo "pre-commit: uv is not installed (https://docs.astral.sh/uv/). Install it to run the local checks." >&2
+  exit 1
+fi
+
+exec uvx --from "pre-commit>=4,<5" pre-commit run --hook-stage pre-commit
