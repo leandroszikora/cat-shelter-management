@@ -1,5 +1,7 @@
 # Cat Shelter Management 🐈
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A web application to manage a cat shelter. The first feature is the volunteer **shift calendar**, with login and role-based permissions (volunteer or coordinator). Cat records, adoptions, and more come later.
 
 ## Status
