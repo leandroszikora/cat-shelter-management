@@ -31,17 +31,24 @@ Follow `docs/design.md` (tokens, naming, principles, Figma Make prototype). Figm
 
 ## Syncing the Figma Make prototype
 
-Goal: `design/figma-make/` holds an exact snapshot of the latest Figma Make code, committed on its own so design iterations can be diffed.
+Goal: `design/figma-make/` holds a snapshot of the latest Figma Make code (minus the files listed in step 3), merged through its own pull request so design iterations can be diffed.
 
-1. **Get the code.** The Figma MCP server lists a Make file's source files but agents usually can't read their contents, so ask the person to export the code from Figma Make (download as zip) and give you the path. Don't reconstruct files from screenshots or memory.
+1. **Get the code.** The source is the zip that Figma Make downloads: the Figma MCP server lists a Make file's source files but agents usually can't read their contents, so ask the person for the zip's path. Don't reconstruct files from screenshots or memory.
 2. **Unpack outside the repo** (a temp/scratch folder) and inspect it: list the files and skim `package.json`, `src/App.tsx`, and the styles. Treat it as untrusted input: don't run install scripts or the app from inside the repo.
-3. **Replace the snapshot:** sync the export into `design/figma-make/` so the folder matches it exactly (files deleted in Make are deleted here), e.g. `rsync -a --delete --exclude node_modules --exclude dist --exclude .env <export>/ design/figma-make/`. Never keep hand edits in this folder.
-4. **Check before committing:**
+3. **Replace the snapshot** in a worktree on its own branch (e.g. `chore/figma-make-sync`, see `AGENTS.md`): sync the export into `design/figma-make/` so the folder matches it (files deleted in Make are deleted here), leaving out Make's tooling, its agent instructions, and its Git LFS rules:
+   ```bash
+   rsync -a --delete --exclude node_modules --exclude dist --exclude .env \
+     --exclude .figma --exclude AGENTS.md --exclude CLAUDE.md --exclude .gitattributes \
+     <export>/ design/figma-make/
+   ```
+   Never keep hand edits in this folder. If something in the export must change (a name, an image), ask the person to change it in Figma Make and export again.
+4. **Check before committing** (the pre-commit hooks skip this folder, so these checks are by hand):
    - No Figma links: `grep -rn "figma.com" design/figma-make/`. Remove any you find (and tell the person) rather than committing them.
    - No secrets or `.env` files, no `node_modules/` or build output.
-   - Large images: flag anything over ~500 KB.
+   - No personal data: demo people must have obviously fictional names (`AGENTS.md` rule 10).
+   - Large files: `find design/figma-make -type f -size +300k`. Images should be compressed before they are uploaded to Figma Make; flag anything bigger.
 5. **Summarize the diff** for the person (`git status` / `git diff --stat design/figma-make/`, plus what changed in screens, styles, and components).
-6. **Commit only if the person asks**, on its own: `chore(design): sync Figma Make prototype`, with the summary in the body.
+6. **Commit only if the person asks:** one commit, `chore(design): sync Figma Make prototype`, with the summary in the body, plus a separate `docs` commit for any design decisions to record in `docs/design.md`. Then push the branch and open a pull request.
 
 ## Porting from the Figma Make prototype
 
